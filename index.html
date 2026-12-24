@@ -592,13 +592,14 @@ function createPhoneInstance(container, opts) {
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
   }
 
+  // Stepped 90-degree orthogonal titanium pipe branches matching the real Pixel Tree skeleton!
   const nodes = [
-    {id:'afu',     x:252, y:146, w:88, h:88, sideW:40, key:'afu',     sideKey:'afu_side', branch:[[336,284],[336,228],[296,190]], color:'#ff98b1'},
-    {id:'xmas',    x:416, y:14,  w:58, h:58, sideW:32, key:'xmas_f',  sideKey:'xmas_s',   branch:[[344,284],[344,108],[442,68]],  color:'#8cd8ff'},
-    {id:'train',   x:386, y:88,  w:64, h:64, sideW:32, key:'train_f', sideKey:'train_s',  branch:[[340,284],[340,156],[416,130]], color:'#ffbfa0'},
-    {id:'picnic',  x:446, y:168, w:58, h:58, sideW:30, key:'picnic_f',sideKey:'picnic_s', branch:[[352,284],[352,232],[474,210]], color:'#8be9d9'},
-    {id:'frisbee', x:56,  y:80,  w:138,h:46, sideW:0,  key:'frisbee', branch:[[326,284],[208,188],[128,118]], color:'#6ad4ff'},
-    {id:'cat',     x:108, y:160, w:68, h:68, sideW:0,  key:'cat',     branch:[[330,284],[246,238],[140,210]], color:'#68f0df'},
+    {id:'afu',     x:252, y:146, w:88, h:88, sideW:40, key:'afu',     sideKey:'afu_side', branch:[[334,284],[334,234],[296,234],[296,192]], color:'#ff98b1'},
+    {id:'xmas',    x:416, y:14,  w:58, h:58, sideW:32, key:'xmas_f',  sideKey:'xmas_s',   branch:[[344,284],[344,82],[396,82],[396,52],[444,52],[444,44]], color:'#8cd8ff'},
+    {id:'train',   x:386, y:88,  w:64, h:64, sideW:32, key:'train_f', sideKey:'train_s',  branch:[[348,284],[348,154],[418,154],[418,124]], color:'#ffbfa0'},
+    {id:'picnic',  x:446, y:168, w:58, h:58, sideW:30, key:'picnic_f',sideKey:'picnic_s', branch:[[354,284],[354,244],[426,244],[426,216],[474,216],[474,198]], color:'#8be9d9'},
+    {id:'frisbee', x:56,  y:80,  w:138,h:46, sideW:0,  key:'frisbee', branch:[[324,284],[324,148],[226,148],[226,132],[126,132],[126,118]], color:'#6ad4ff'},
+    {id:'cat',     x:108, y:160, w:68, h:68, sideW:0,  key:'cat',     branch:[[328,284],[328,242],[228,242],[228,214],[142,214],[142,196]], color:'#68f0df'},
   ];
 
   const pulses = [{ nodeIdx: 0, t: 0.72, mode: 'like' }];
@@ -668,14 +669,18 @@ function createPhoneInstance(container, opts) {
     ctx.fillStyle = '#18d4de'; ctx.fillRect(110, 276, 220, 5);
     ctx.fillStyle = '#f5286b'; ctx.fillRect(330, 276, 240, 5);
 
-    // Metal trunk & branches
+    // Orthogonal stepped titanium metal trunk & branches (matching real Pixel Tree 90° pipe bends!)
+    ctx.save();
+    ctx.lineJoin = 'miter';
+    ctx.lineCap = 'square';
     nodes.forEach(n => {
       ctx.beginPath();
       n.branch.forEach(([px, py], i) => i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py));
-      ctx.strokeStyle = '#141e47'; ctx.lineWidth = 14; ctx.stroke();
-      ctx.strokeStyle = '#d4e2f7'; ctx.lineWidth = 9; ctx.stroke();
-      ctx.strokeStyle = '#5c1430'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = '#141e47'; ctx.lineWidth = 12; ctx.stroke();
+      ctx.strokeStyle = '#d4e2f7'; ctx.lineWidth = 7.5; ctx.stroke();
+      ctx.strokeStyle = '#5c1430'; ctx.lineWidth = 2.5; ctx.stroke();
     });
+    ctx.restore();
 
     // Ascending red starlight pixel beads
     for (let i = pulses.length - 1; i >= 0; i--) {
