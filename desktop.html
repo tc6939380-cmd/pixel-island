@@ -1,0 +1,1253 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>像素出格 · 电脑端实时展示大屏</title>
+<style>
+@font-face{
+  font-family:"Silkscreen";
+  src:url("assets/fonts/Silkscreen-Bold.ttf") format("truetype");
+  font-weight:700;
+  font-display:swap;
+}
+:root{
+  --ink:#07091a;
+  --cy-hi:#c2fffb;
+  --cy-mid:#1cdbe3;
+  --cy-sh:#0a748f;
+  --pk-hi:#ffb0cf;
+  --pk-mid:#f5286b;
+  --pk-sh:#8f0c3c;
+  --gd-hi:#fff5b3;
+  --gd-mid:#ffbf36;
+  --gd-sh:#9c6008;
+  --in-hi:#8294ff;
+  --in-mid:#24306e;
+  --in-sh:#0f163b;
+}
+*{box-sizing:border-box;border-radius:0!important;user-select:none}
+html,body{
+  margin:0;width:100%;height:100%;overflow:hidden;
+  background:#050816;
+  color:#f8faff;
+  font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+}
+img,canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+
+/* ==== Fullscreen Aspect-Locked 1920x1220 Pixel Atrium Stage ==== */
+#viewport{
+  position:fixed;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 42%, #11183c 0%, #050816 76%);
+}
+#stage{
+  position:relative;
+  overflow:hidden;
+  background:#080c20;
+  box-shadow:0 0 80px rgba(0,0,0,.85);
+}
+.bg-img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:fill;
+  image-rendering:auto!important;
+  pointer-events:none;
+  transition:opacity .7s ease;
+}
+#bg-day{opacity:0}
+body.day-mode #bg-day{opacity:1}
+
+/* ==== Exact 3D Perspective Homography Screen Layer ==== */
+#screen-layer{
+  position:absolute;inset:0;
+  z-index:5;
+  pointer-events:none;
+}
+.leaf-quad{
+  position:absolute;left:0;top:0;
+  width:200px;height:200px;
+  transform-origin:0 0;
+  overflow:hidden;
+  background:#11183a;
+  pointer-events:auto;
+  cursor:pointer;
+}
+.leaf-quad img,.leaf-quad video{
+  position:absolute;inset:0;
+  width:100%;height:100%;display:block;
+  object-fit:cover;
+  image-rendering:pixelated;
+}
+/* Subtle LED pixel-grid texture over active screens so uploads fuse into the Cycles lighting */
+.leaf-quad::after{
+  content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 6px 6px,
+    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 6px 6px;
+  pointer-events:none;
+}
+.leaf-quad.side-wing{
+  filter:brightness(.90);
+}
+body.day-mode .leaf-quad{
+  filter:brightness(1.03) saturate(1.04);
+}
+body.day-mode .leaf-quad.side-wing{
+  filter:brightness(.93);
+}
+.leaf-quad.flash-like{
+  box-shadow:inset 0 0 0 10px rgba(255,46,116,.95), 0 0 28px rgba(255,46,116,.9);
+}
+.leaf-quad.flash-upload{
+  box-shadow:inset 0 0 0 10px rgba(28,219,227,.95), 0 0 28px rgba(28,219,227,.95);
+}
+.scan-wipe{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 0%,rgba(28,219,227,.75) 50%,#fff 53%,transparent 65%);
+  transform:translateY(-110%);
+  pointer-events:none;
+  z-index:4;
+}
+.leaf-quad.scanning .scan-wipe{
+  animation:scanDown .68s steps(12,end) forwards;
+}
+@keyframes scanDown{
+  from{transform:translateY(-100%)}
+  to{transform:translateY(115%)}
+}
+
+/* Interactive Golden '?' Lucky Block Hotspot */
+#lucky-hotspot{
+  position:absolute;z-index:12;
+  cursor:pointer;
+  border:2px solid transparent;
+  transition:box-shadow .2s, border-color .2s;
+}
+#lucky-hotspot:hover{
+  border-color:rgba(255,223,89,.9);
+  box-shadow:0 0 20px rgba(255,212,59,.75), inset 0 0 14px rgba(255,245,179,.45);
+}
+
+/* Real Metal-Pipe LED Starlight & Pixel Hearts Canvas */
+#fx-canvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  z-index:10;
+  pointer-events:none;
+}
+
+/* ==== Chunky Retro Pixel Buttons (Matches V4 Mobile UI) ==== */
+.px-btn{
+  border:3px solid var(--ink);
+  font-family:inherit;font-weight:900;font-size:12px;
+  padding:6px 11px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+  transition:transform .06s;
+  white-space:nowrap;
+}
+.px-btn:active{transform:translateY(2px)}
+.px-cyan{
+  background:var(--cy-mid);color:#071329;
+  box-shadow:inset 2px 2px 0 var(--cy-hi), inset -2px -3px 0 var(--cy-sh), 2px 2px 0 var(--ink);
+}
+.px-rose{
+  background:var(--pk-mid);color:#fff;text-shadow:1px 1px 0 var(--pk-sh);
+  box-shadow:inset 2px 2px 0 var(--pk-hi), inset -2px -3px 0 var(--pk-sh), 2px 2px 0 var(--ink);
+}
+.px-indigo{
+  background:var(--in-mid);color:#eaf1ff;text-shadow:1px 1px 0 var(--ink);
+  box-shadow:inset 2px 2px 0 var(--in-hi), inset -2px -3px 0 var(--in-sh), 2px 2px 0 var(--ink);
+}
+.px-gold{
+  background:var(--gd-mid);color:#1a1004;
+  box-shadow:inset 2px 2px 0 var(--gd-hi), inset -2px -3px 0 var(--gd-sh), 2px 2px 0 var(--ink);
+}
+
+/* ==== Minimalist HUD Overlays ==== */
+.hud{
+  position:fixed;z-index:30;
+  transition:opacity .25s ease, transform .25s ease;
+}
+body.hud-hidden .hud:not(#restore-hud-btn){
+  opacity:0!important;pointer-events:none!important;
+}
+
+/* Top-Left Brand + Live Clock */
+#brand-hud{
+  top:16px;left:18px;
+  display:flex;align-items:center;gap:11px;
+  background:rgba(13,19,48,.86);
+  border:3px solid var(--ink);
+  box-shadow:inset 0 0 0 2px var(--cy-mid), 4px 4px 0 rgba(5,7,20,.85);
+  padding:8px 14px 8px 10px;
+}
+#brand-logo{
+  width:40px;height:40px;flex-shrink:0;
+  border:2px solid var(--ink);
+  box-shadow:inset 2px 2px 0 var(--cy-hi), inset -2px -2px 0 var(--cy-sh);
+}
+.brand-t{
+  font-size:16px;font-weight:900;letter-spacing:.05em;line-height:1.1;
+  text-shadow:2px 2px 0 var(--ink);
+}
+.brand-s{
+  font-family:"Silkscreen",monospace;font-size:9.5px;color:var(--cy-hi);letter-spacing:.08em;margin-top:2px;
+}
+.live-clock{
+  margin-left:8px;padding:4px 9px;
+  background:#090e26;border:2px solid var(--ink);
+  box-shadow:inset 0 0 0 1.5px rgba(28,219,227,.6);
+  font-family:"Silkscreen",monospace;font-size:15px;color:#b8fff9;
+  text-shadow:0 0 10px rgba(28,219,227,.75);
+}
+
+/* Top-Right Compact Toolbar */
+#toolbar-hud{
+  top:16px;right:18px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  justify-content:flex-end;
+}
+
+/* Restore HUD Pill (only visible when HUD hidden) */
+#restore-hud-btn{
+  top:14px;right:16px;
+  display:none;
+  opacity:.55;
+}
+#restore-hud-btn:hover{opacity:1}
+body.hud-hidden #restore-hud-btn{display:inline-flex}
+
+/* Top-Center Live Activity Banner (Zero Like Counts!) */
+#event-banner{
+  position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-16px);
+  z-index:40;
+  background:rgba(15,21,54,.94);
+  border:3px solid var(--ink);
+  box-shadow:inset 0 0 0 2px var(--pk-mid), 4px 4px 0 rgba(5,7,20,.9);
+  padding:8px 18px;
+  display:flex;align-items:center;gap:10px;
+  font-size:13.5px;font-weight:900;color:#fff;
+  text-shadow:1px 1px 0 var(--ink);
+  opacity:0;pointer-events:none;
+  transition:opacity .22s, transform .22s;
+  max-width:min(560px,84vw);
+}
+#event-banner.show{
+  opacity:1;transform:translateX(-50%) translateY(0);
+}
+#event-banner.mode-upload{
+  box-shadow:inset 0 0 0 2px var(--cy-mid), 4px 4px 0 rgba(5,7,20,.9);
+}
+#event-banner .b-thumb{
+  width:32px;height:32px;flex-shrink:0;
+  border:2px solid #fff;background:#0a0f28;display:none;object-fit:cover;
+}
+#event-banner.has-thumb .b-thumb{display:block}
+.gif-pill{
+  font-family:"Silkscreen",monospace;font-size:10px;
+  background:var(--gd-mid);color:#1a1004;
+  border:2px solid var(--ink);padding:1px 5px;
+}
+
+/* Bottom-Left Scan-to-Control QR Dock */
+#qr-hud{
+  left:18px;bottom:18px;
+  background:rgba(13,19,48,.92);
+  border:3px solid var(--ink);
+  box-shadow:inset 0 0 0 2px var(--cy-mid), 5px 5px 0 rgba(5,7,20,.88);
+  padding:11px 12px 10px;
+  width:214px;
+}
+#qr-hud.collapsed{width:auto;padding:7px 10px}
+#qr-hud.collapsed .qr-body{display:none}
+.qr-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:8px;
+}
+#qr-hud.collapsed .qr-head{margin-bottom:0}
+.status-line{
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:900;color:var(--cy-hi);
+}
+.led-dot{
+  width:8px;height:8px;border:1px solid var(--ink);
+  background:#ffbf36;display:inline-block;flex-shrink:0;
+}
+.led-dot.online{background:#4ff2c4;box-shadow:0 0 8px #4ff2c4}
+.led-dot.err{background:#ff2e74}
+.qr-toggle{
+  background:#1d285e;color:#dbe6ff;border:2px solid var(--ink);
+  font-size:10px;font-weight:900;padding:2px 6px;cursor:pointer;
+}
+.qr-frame{
+  background:#fff;
+  border:3px solid var(--ink);
+  padding:5px;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:8px;
+}
+#qr-canvas{width:168px;height:168px;display:block}
+.qr-caption{
+  font-size:11.5px;font-weight:900;color:#fff;text-align:center;margin-bottom:4px;
+}
+.qr-sub{
+  font-family:"Silkscreen",monospace;font-size:9.5px;color:#ffe699;text-align:center;
+  margin-bottom:8px;word-break:break-all;
+}
+.qr-actions{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;
+}
+.qr-actions .px-btn{
+  font-size:10.5px;padding:5px 6px;justify-content:center;
+}
+
+/* Bottom-Right Live Campus Message Card (Latest Uploaded Moment / Clicked Screen) */
+#spotlight-hud{
+  right:18px;bottom:18px;
+  width:296px;
+  background:rgba(15,21,54,.92);
+  border:3px solid var(--ink);
+  box-shadow:inset 0 0 0 2px var(--pk-mid), 5px 5px 0 rgba(5,7,20,.88);
+  padding:10px 11px;
+}
+.spot-head{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:10.5px;font-weight:900;color:var(--pk-hi);margin-bottom:7px;
+  border-bottom:2px dashed #374a8f;padding-bottom:5px;
+}
+.spot-row{display:flex;gap:10px;align-items:center}
+.spot-thumb-wrap{
+  width:64px;height:64px;flex-shrink:0;position:relative;
+  border:2px solid var(--ink);box-shadow:0 0 0 2px #fff;
+  background:#0a0f28;overflow:hidden;
+}
+.spot-thumb{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;display:block;
+}
+.spot-body{flex:1;min-width:0}
+.spot-title{
+  font-size:13px;font-weight:900;color:#fff;margin-bottom:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.spot-msg{
+  font-size:11px;line-height:1.38;color:#dce6ff;margin:0 0 4px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.spot-meta{
+  font-size:10px;color:#9eb3e6;
+}
+
+/* Fortune Slip Modal (Pops out from Golden '?' Lucky Block) */
+#fortune-card{
+  position:fixed;left:50%;bottom:18%;
+  transform:translateX(-50%) translateY(40px) scale(.92);
+  z-index:45;
+  width:min(360px,86vw);
+  background:#fff8e6;color:#17122e;
+  border:4px solid var(--ink);
+  box-shadow:inset 0 0 0 3px #ffbf36, 8px 8px 0 rgba(5,7,20,.85);
+  padding:16px 18px 14px;
+  text-align:center;
+  opacity:0;pointer-events:none;
+  transition:all .3s cubic-bezier(.2,.9,.3,1);
+}
+#fortune-card.show{
+  opacity:1;pointer-events:auto;
+  transform:translateX(-50%) translateY(0) scale(1);
+}
+.ft-code{
+  font-family:"Silkscreen",monospace;font-size:10px;color:#a86400;
+  letter-spacing:.12em;margin-bottom:6px;
+}
+.ft-text{
+  font-size:21px;font-weight:900;color:#140e33;margin-bottom:6px;letter-spacing:.04em;
+}
+.ft-sub{
+  font-size:12px;font-weight:700;color:#4a436e;
+}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <img id="bg-night" class="bg-img" src="assets/bg/stage_night.jpg" alt="像素出格 夜景赛博空间">
+    <img id="bg-day" class="bg-img" src="assets/bg/stage_day.jpg" alt="像素出格 日景格栅空间">
+    <div id="screen-layer"></div>
+    <canvas id="fx-canvas"></canvas>
+    <div id="lucky-hotspot" title="点击问号幸运方块抽取今日幸运签"></div>
+  </div>
+</div>
+
+<!-- Minimalist Pixel HUD -->
+<div class="hud" id="brand-hud">
+  <canvas id="brand-logo" width="20" height="20"></canvas>
+  <div>
+    <div class="brand-t">像素出格 · 像素小岛</div>
+    <div class="brand-s">PIXELS BEYOND THE GRID · LIVE STAGE</div>
+  </div>
+  <div class="live-clock" id="live-clock">10:24</div>
+</div>
+
+<div class="hud" id="toolbar-hud">
+  <button class="px-btn px-indigo" id="btn-theme">☀️ 切日景</button>
+  <button class="px-btn px-cyan" id="btn-gif">🎬 动图：开</button>
+  <button class="px-btn px-rose" id="btn-demo-like">♥ 试放红光</button>
+  <button class="px-btn px-gold" id="btn-lucky">? 幸运签</button>
+  <button class="px-btn px-indigo" id="btn-full">⛶ 全屏</button>
+  <button class="px-btn px-indigo" id="btn-hide-hud" title="快捷键 H 隐藏/显示控制栏">👁 纯净</button>
+</div>
+<button class="hud px-btn px-indigo" id="restore-hud-btn">👁 显示面板 (H)</button>
+
+<div id="event-banner">
+  <img class="b-thumb" id="banner-thumb" alt="">
+  <span id="banner-text"></span>
+</div>
+
+<div class="hud" id="qr-hud">
+  <div class="qr-head">
+    <span class="status-line"><i class="led-dot" id="sync-dot"></i><span id="sync-text">连接通道中...</span></span>
+    <button class="qr-toggle" id="btn-qr-collapse" title="快捷键 Q 收起二维码">收起</button>
+  </div>
+  <div class="qr-body">
+    <div class="qr-frame"><canvas id="qr-canvas" width="168" height="168"></canvas></div>
+    <div class="qr-caption">📱 手机扫码实时控制大屏</div>
+    <div class="qr-sub" id="room-label">ROOM: PXG2026</div>
+    <div class="qr-actions">
+      <button class="px-btn px-cyan" id="btn-copy-link">复制链接</button>
+      <button class="px-btn px-rose" id="btn-open-mobile">手机模拟</button>
+    </div>
+  </div>
+</div>
+
+<div class="hud" id="spotlight-hud">
+  <div class="spot-head">
+    <span id="spot-loc">★ L1 中央主转角屏</span>
+    <span>实时联动</span>
+  </div>
+  <div class="spot-row">
+    <div class="spot-thumb-wrap">
+      <img class="spot-thumb" id="spot-img" src="assets/clips/afu_liked_hearts.png" alt="">
+      <video class="spot-thumb" id="spot-vid" autoplay loop muted playsinline style="display:none"></video>
+    </div>
+    <div class="spot-body">
+      <div class="spot-title" id="spot-title">阿福探头</div>
+      <p class="spot-msg" id="spot-msg">下午四点操场风好舒服，阿福跑累了吐舌头笑，希望路过的你也开心～</p>
+      <div class="spot-meta" id="spot-meta">环设26级·匿名 · 点击树叶屏查看</div>
+    </div>
+  </div>
+</div>
+
+<div id="fortune-card">
+  <div class="ft-code" id="ft-code">LUCKY #01</div>
+  <div class="ft-text" id="ft-text">今日宜暂停五分钟</div>
+  <div class="ft-sub" id="ft-sub">抬头看看挑空花园里的云和树冠吧</div>
+</div>
+
+<script src="js/stage-data.js"></script>
+<script src="js/qrcode.js"></script>
+<script src="js/sync.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const DATA = window.STAGE_DATA;
+  const STAGE_W = DATA.resolution[0]; // 1920
+  const STAGE_H = DATA.resolution[1]; // 1220
+
+  // ---- 0. Room & URL setup ----
+  const sp = new URLSearchParams(location.search);
+  let room = sp.get('room');
+  if (!room) {
+    room = localStorage.getItem('pxg_room_id') || ('pxg' + String(Math.floor(1000 + Math.random() * 9000)));
+    localStorage.setItem('pxg_room_id', room);
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set('room', room);
+      history.replaceState(null, '', u.toString());
+    } catch (_) {}
+  }
+  const customWs = sp.get('ws') || '';
+
+  function getMobileUrl() {
+    const u = new URL('mobile.html', location.href);
+    u.searchParams.set('room', room);
+    if (customWs) u.searchParams.set('ws', customWs);
+    return u.toString();
+  }
+
+  // ---- 1. Draw Custom 20x20 Pixel Island Tree Emblem ----
+  (function drawBrandLogo() {
+    const c = document.getElementById('brand-logo');
+    const g = c.getContext('2d');
+    const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    f(0, 0, 20, 20, '#10173b');
+    f(2, 2, 1, 1, '#5ef2e6'); f(17, 3, 1, 1, '#ffd95c'); f(16, 1, 1, 1, '#ff70a8');
+    f(3, 16, 14, 2, '#2b3e7d'); f(4, 15, 12, 1, '#48e8d8'); f(5, 18, 10, 1, '#192554');
+    f(9, 11, 2, 5, '#a8bbd9'); f(9, 11, 1, 1, '#e8f4ff');
+    f(9, 13, 1, 1, '#ff2e74'); f(10, 12, 1, 1, '#ff9ec4');
+    [
+      [6,3,3,2,'#2cd9c8'],[9,2,3,2,'#49b8ff'],[12,3,3,2,'#8f6bff'],
+      [4,5,4,3,'#1eb8a8'],[8,4,4,4,'#2cd9c8'],[12,5,4,3,'#7352e8'],
+      [3,8,4,3,'#188f9e'],[7,8,6,3,'#35c2e6'],[13,8,4,3,'#9e4ec7'],
+      [5,11,4,1,'#2cd9c8'],[11,11,4,1,'#8f6bff'],
+    ].forEach(([x,y,w,h,col]) => f(x,y,w,h,col));
+    f(10, 6, 3, 2, '#ff5c99'); f(11, 6, 1, 1, '#fff0f5');
+    f(5, 7, 2, 2, '#80fff2'); f(14, 9, 1, 1, '#ffdf59');
+  })();
+
+  // ---- 2. Live Pixel Clock ----
+  const clockEl = document.getElementById('live-clock');
+  function updateClock() {
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const ss = String(d.getSeconds()).padStart(2, '0');
+    clockEl.textContent = hh + ':' + mm + ':' + ss;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ---- 3. Exact 8-DOF Projective Homography Solver -> CSS matrix3d ----
+  function solveLinear8(A, b) {
+    const n = 8;
+    const M = A.map((row, i) => row.concat([b[i]]));
+    for (let col = 0; col < n; col++) {
+      let maxRow = col;
+      for (let r = col + 1; r < n; r++) {
+        if (Math.abs(M[r][col]) > Math.abs(M[maxRow][col])) maxRow = r;
+      }
+      const tmp = M[col]; M[col] = M[maxRow]; M[maxRow] = tmp;
+      const piv = M[col][col] || 1e-12;
+      for (let j = col; j <= n; j++) M[col][j] /= piv;
+      for (let r = 0; r < n; r++) {
+        if (r === col) continue;
+        const fac = M[r][col];
+        for (let j = col; j <= n; j++) M[r][j] -= fac * M[col][j];
+      }
+    }
+    return M.map(row => row[n]);
+  }
+
+  function quadMatrix3d(srcW, srcH, dstPts) {
+    const src = [[0, 0], [srcW, 0], [srcW, srcH], [0, srcH]];
+    const A = [];
+    const b = [];
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = src[i];
+      const [u, v] = dstPts[i];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]);
+      b.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]);
+      b.push(v);
+    }
+    const h = solveLinear8(A, b);
+    // CSS matrix3d is column-major!
+    return `matrix3d(${h[0]},${h[3]},0,${h[6]}, ${h[1]},${h[4]},0,${h[7]}, 0,0,1,0, ${h[2]},${h[5]},0,1)`;
+  }
+
+  // ---- 4. Stage State & Screen Slot Elements ----
+  let gifEnabled = true;
+  let dayMode = false;
+  let focusedSlotId = 'afu';
+  const slotState = {};
+  const slotEls = {};
+
+  const screenLayer = document.getElementById('screen-layer');
+  const stageEl = document.getElementById('stage');
+  const fxCanvas = document.getElementById('fx-canvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  const luckyHotspot = document.getElementById('lucky-hotspot');
+
+  // Make a harmonious pastel ambient side-wing canvas for uploaded art on L-corner screens
+  function makeSideExtension(bgHex, titleText) {
+    const c = document.createElement('canvas');
+    c.width = 48; c.height = 48;
+    const g = c.getContext('2d');
+    g.fillStyle = bgHex || '#ff9ec7';
+    g.fillRect(0, 0, 48, 48);
+    // Crisp stepped pixel sky/pastel bands + twinkling stars + cute pixel clouds (zero numbers!)
+    g.fillStyle = 'rgba(255,255,255,0.22)';
+    g.fillRect(0, 0, 48, 16);
+    g.fillStyle = 'rgba(255,255,255,0.14)';
+    g.fillRect(0, 16, 48, 10);
+    g.fillStyle = 'rgba(20,14,51,0.12)';
+    g.fillRect(0, 38, 48, 10);
+    // Pixel clouds
+    g.fillStyle = '#ffffff';
+    g.fillRect(8, 10, 12, 3); g.fillRect(6, 13, 16, 3);
+    g.fillRect(28, 22, 10, 3); g.fillRect(26, 25, 14, 3);
+    // Pixel diamond stars
+    [[12,30],[34,10],[22,36],[38,34]].forEach(([sx, sy]) => {
+      g.fillStyle = '#fff9d6';
+      g.fillRect(sx, sy, 2, 2);
+      g.fillStyle = 'rgba(255,255,255,0.65)';
+      g.fillRect(sx - 2, sy, 2, 2); g.fillRect(sx + 2, sy, 2, 2);
+      g.fillRect(sx, sy - 2, 2, 2); g.fillRect(sx, sy + 2, 2, 2);
+    });
+    // Tiny pixel heart sparkle
+    g.fillStyle = '#ff2e74';
+    g.fillRect(19, 20, 2, 2); g.fillRect(23, 20, 2, 2);
+    g.fillRect(17, 22, 10, 2); g.fillRect(19, 24, 6, 2); g.fillRect(21, 26, 2, 2);
+    return c.toDataURL('image/png');
+  }
+
+  function createScreenElements() {
+    screenLayer.innerHTML = '';
+    for (const s of DATA.slots) {
+      slotState[s.id] = {
+        id: s.id,
+        title: s.defaultTitle,
+        msg: s.defaultMsg,
+        author: s.defaultAuthor,
+        cat: s.defaultCat,
+        catLabel: s.defaultCatLabel,
+        bg: s.defaultBg,
+        isCustom: false,
+        isGif: Boolean(s.defaultVideo) || s.defaultGif !== s.defaultImg,
+        img: s.defaultImg,
+        gif: s.defaultGif,
+        video: s.defaultVideo || null,
+        sideImg: s.defaultSideImg || null,
+        time: '刚刚',
+      };
+
+      const frontDiv = document.createElement('div');
+      frontDiv.className = 'leaf-quad';
+      frontDiv.dataset.slot = s.id;
+      frontDiv.title = s.label + ' · 点击查看或触发红星光';
+      const frontImg = document.createElement('img');
+      frontImg.src = (gifEnabled && s.id === 'cat') ? s.defaultGif : s.defaultImg;
+      frontImg.alt = s.defaultTitle;
+      frontDiv.appendChild(frontImg);
+
+      let frontVid = null;
+      if (s.defaultVideo) {
+        frontVid = document.createElement('video');
+        frontVid.src = s.defaultVideo;
+        frontVid.autoplay = true;
+        frontVid.loop = true;
+        frontVid.muted = true;
+        frontVid.playsInline = true;
+        frontVid.setAttribute('playsinline', '');
+        frontVid.setAttribute('webkit-playsinline', '');
+        frontVid.style.display = gifEnabled ? 'block' : 'none';
+        frontDiv.appendChild(frontVid);
+        frontVid.play().catch(() => {});
+      }
+
+      const wipe = document.createElement('div');
+      wipe.className = 'scan-wipe';
+      frontDiv.appendChild(wipe);
+      frontDiv.addEventListener('click', () => {
+        focusSlot(s.id);
+        triggerLike(s.id, '大屏点击');
+      });
+      screenLayer.appendChild(frontDiv);
+
+      let sideDiv = null, sideImg = null;
+      if (s.side) {
+        sideDiv = document.createElement('div');
+        sideDiv.className = 'leaf-quad side-wing';
+        sideDiv.dataset.slot = s.id;
+        sideImg = document.createElement('img');
+        sideImg.src = s.defaultSideImg || makeSideExtension(s.defaultBg, s.defaultTitle);
+        sideImg.alt = s.defaultTitle + ' 侧翼延伸';
+        sideDiv.appendChild(sideImg);
+        sideDiv.addEventListener('click', () => {
+          focusSlot(s.id);
+          triggerLike(s.id, '大屏点击');
+        });
+        screenLayer.appendChild(sideDiv);
+      }
+
+      slotEls[s.id] = { frontDiv, frontImg, frontVid, sideDiv, sideImg, meta: s };
+    }
+  }
+  createScreenElements();
+
+  function refreshSlotVisual(slotId) {
+    const st = slotState[slotId];
+    const el = slotEls[slotId];
+    if (!st || !el) return;
+    if (st.isCustom) {
+      if (el.frontVid) { el.frontVid.style.display = 'none'; el.frontVid.pause(); }
+      el.frontImg.src = st.img;
+    } else if (el.frontVid && gifEnabled) {
+      el.frontVid.style.display = 'block';
+      el.frontVid.play().catch(() => {});
+    } else {
+      if (el.frontVid) { el.frontVid.style.display = 'none'; el.frontVid.pause(); }
+      if (gifEnabled && st.id === 'cat') {
+        el.frontImg.src = st.gif;
+      } else {
+        el.frontImg.src = (gifEnabled === 'all') ? st.gif : st.img;
+      }
+    }
+    if (el.sideImg) {
+      el.sideImg.src = st.sideImg || makeSideExtension(st.bg, st.title);
+    }
+  }
+
+  function focusSlot(slotId) {
+    const st = slotState[slotId];
+    const el = slotEls[slotId];
+    if (!st || !el) return;
+    focusedSlotId = slotId;
+    const isLiveVid = !st.isCustom && Boolean(st.video) && Boolean(gifEnabled);
+    document.getElementById('spot-loc').textContent = '★ ' + el.meta.label + (isLiveVid ? ' · LIVE' : (st.isGif ? ' · GIF' : ''));
+    const spotImg = document.getElementById('spot-img');
+    const spotVid = document.getElementById('spot-vid');
+    spotImg.src = st.isCustom ? st.img : (gifEnabled ? st.gif : st.img);
+    if (isLiveVid) {
+      if (spotVid.getAttribute('src') !== st.video) spotVid.src = st.video;
+      spotVid.style.display = 'block';
+      spotVid.play().catch(() => {});
+    } else {
+      spotVid.style.display = 'none';
+      spotVid.pause();
+    }
+    document.getElementById('spot-title').textContent = st.title;
+    document.getElementById('spot-msg').textContent = st.msg;
+    document.getElementById('spot-meta').textContent = st.author + ' · ' + st.time;
+  }
+  focusSlot('afu');
+
+  // ---- 5. Responsive Aspect-Locked Layout & Recompute Homography ----
+  let stagePxW = STAGE_W;
+  let stagePxH = STAGE_H;
+
+  function layoutStage() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const ar = STAGE_W / STAGE_H;
+    let w, h;
+    if (vw / vh > ar) {
+      h = vh;
+      w = Math.round(h * ar);
+    } else {
+      w = vw;
+      h = Math.round(w / ar);
+    }
+    stagePxW = w;
+    stagePxH = h;
+    stageEl.style.width = w + 'px';
+    stageEl.style.height = h + 'px';
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fxCanvas.width = Math.round(w * dpr);
+    fxCanvas.height = Math.round(h * dpr);
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Apply exact perspective matrix3d to every screen quad
+    for (const s of DATA.slots) {
+      const el = slotEls[s.id];
+      const fPts = s.front.map(([nx, ny]) => [nx * w, ny * h]);
+      el.frontDiv.style.transform = quadMatrix3d(200, 200, fPts);
+      if (s.side && el.sideDiv) {
+        const sPts = s.side.map(([nx, ny]) => [nx * w, ny * h]);
+        el.sideDiv.style.transform = quadMatrix3d(200, 200, sPts);
+      }
+    }
+
+    // Position Golden '?' Lucky Block clickable hotspot
+    if (DATA.luckyBlock) {
+      const [x1, y1, x2, y2] = DATA.luckyBlock;
+      luckyHotspot.style.left = (x1 * w - 4) + 'px';
+      luckyHotspot.style.top = (y1 * h - 4) + 'px';
+      luckyHotspot.style.width = ((x2 - x1) * w + 8) + 'px';
+      luckyHotspot.style.height = ((y2 - y1) * h + 8) + 'px';
+    }
+  }
+  window.addEventListener('resize', layoutStage);
+  layoutStage();
+
+  // ---- 6. Banner Toast & Lucky Fortune Slip ----
+  let bannerTimer = null;
+  function showBanner(text, opts) {
+    const o = opts || {};
+    const b = document.getElementById('event-banner');
+    const th = document.getElementById('banner-thumb');
+    const tx = document.getElementById('banner-text');
+    b.className = 'show' + (o.mode === 'upload' ? ' mode-upload' : '') + (o.thumb ? ' has-thumb' : '');
+    if (o.thumb) th.src = o.thumb;
+    tx.innerHTML = text + (o.isGif ? ' <span class="gif-pill">GIF动图</span>' : '');
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => { b.classList.remove('show'); }, 3400);
+  }
+
+  let fortuneTimer = null;
+  function triggerFortune(fortuneIdx, fromWho) {
+    const idx = (typeof fortuneIdx === 'number' && DATA.fortunes[fortuneIdx])
+      ? fortuneIdx
+      : Math.floor(Math.random() * DATA.fortunes.length);
+    const ft = DATA.fortunes[idx];
+    document.getElementById('ft-code').textContent = ft.code + (fromWho ? ' · ' + fromWho : '');
+    document.getElementById('ft-text').textContent = ft.text;
+    document.getElementById('ft-sub').textContent = ft.sub;
+    const card = document.getElementById('fortune-card');
+    card.classList.add('show');
+    clearTimeout(fortuneTimer);
+    fortuneTimer = setTimeout(() => card.classList.remove('show'), 5600);
+
+    // Golden sparkle burst at the '?' lucky block!
+    if (DATA.luckyBlock) {
+      const [x1, y1, x2, y2] = DATA.luckyBlock;
+      const cx = (x1 + x2) * 0.5;
+      const cy = (y1 + y2) * 0.5;
+      for (let i = 0; i < 22; i++) {
+        const ang = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.25;
+        const spd = 0.04 + Math.random() * 0.09;
+        sparks.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd * 0.65,
+          vy: Math.sin(ang) * spd - 0.05,
+          life: 1.0,
+          decay: 0.018 + Math.random() * 0.015,
+          size: 4 + Math.floor(Math.random() * 4),
+          color: ['#fff5b3', '#ffdf59', '#ff9f2e', '#ffffff'][i % 4],
+        });
+      }
+    }
+    showBanner('🎁 幸运方块出签：「' + ft.text + '」');
+  }
+  document.getElementById('fortune-card').addEventListener('click', () => {
+    document.getElementById('fortune-card').classList.remove('show');
+  });
+
+  // ---- 7. Real Metal-Pipe Rose-Red Starlight Pulse & Pixel Heart Burst Engine ----
+  const pulses = [];
+  const heartBursts = [];
+  const sparks = [];
+  const ambientMotes = Array.from({ length: 24 }, () => ({
+    x: 0.34 + Math.random() * 0.26,
+    y: 0.14 + Math.random() * 0.68,
+    vy: 0.00018 + Math.random() * 0.00028,
+    sz: Math.random() < 0.5 ? 2 : 3,
+    col: ['#5ef2e6', '#ff6ea8', '#ffe699', '#a6b8ff'][Math.floor(Math.random() * 4)],
+    phase: Math.random() * Math.PI * 2,
+  }));
+
+  function samplePolyline(pts, u) {
+    if (!pts || pts.length === 0) return [0.47, 0.5];
+    if (pts.length === 1) return pts[0];
+    let total = 0;
+    const segs = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+      segs.push(l);
+      total += l;
+    }
+    let dist = Math.max(0, Math.min(1, u)) * total;
+    for (let i = 0; i < segs.length; i++) {
+      if (dist <= segs[i] || i === segs.length - 1) {
+        const f = segs[i] > 1e-6 ? dist / segs[i] : 0;
+        return [
+          pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f,
+          pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f,
+        ];
+      }
+      dist -= segs[i];
+    }
+    return pts[pts.length - 1];
+  }
+
+  function drawPixelHeart(ctx, cx, cy, px, col, alpha) {
+    const mask = [
+      '.##.##.',
+      '#######',
+      '#######',
+      '.#####.',
+      '..###..',
+      '...#...',
+    ];
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    // Crisp dark ink pixel shadow for readability on both Day and Night renders!
+    ctx.fillStyle = '#07091a';
+    for (let r = 0; r < mask.length; r++) {
+      for (let c = 0; c < 7; c++) {
+        if (mask[r][c] === '#') {
+          ctx.fillRect(Math.round(cx + (c - 3.5) * px) + 1, Math.round(cy + (r - 3) * px) + 1, px + 1, px + 1);
+        }
+      }
+    }
+    ctx.fillStyle = col;
+    for (let r = 0; r < mask.length; r++) {
+      for (let c = 0; c < 7; c++) {
+        if (mask[r][c] === '#') {
+          ctx.fillRect(Math.round(cx + (c - 3.5) * px), Math.round(cy + (r - 3) * px), px, px);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function spawnHeartBurst(slotId) {
+    const el = slotEls[slotId];
+    if (!el) return;
+    const [cx, cy] = el.meta.center;
+    el.frontDiv.classList.add('flash-like');
+    setTimeout(() => el.frontDiv.classList.remove('flash-like'), 650);
+
+    const colors = ['#ff2468', '#ff6ea8', '#fff0f6', '#ffe066', '#ff3b7f'];
+    for (let i = 0; i < 16; i++) {
+      const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.45;
+      const spd = 0.00055 + Math.random() * 0.00125;
+      heartBursts.push({
+        x: cx + (Math.random() - 0.5) * 0.025,
+        y: cy + (Math.random() - 0.5) * 0.022,
+        vx: Math.cos(ang) * spd * 0.72,
+        vy: Math.sin(ang) * spd - 0.00055,
+        px: i < 5 ? 3 : 2,
+        color: colors[i % colors.length],
+        life: 1.0,
+        decay: 0.011 + Math.random() * 0.009,
+        wobble: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+
+  function spawnUploadCelebration(slotId) {
+    const el = slotEls[slotId];
+    if (!el) return;
+    const [cx, cy] = el.meta.center;
+    el.frontDiv.classList.add('flash-upload', 'scanning');
+    setTimeout(() => el.frontDiv.classList.remove('flash-upload', 'scanning'), 850);
+    for (let i = 0; i < 20; i++) {
+      const ang = (Math.PI * 2 * i) / 20;
+      const spd = 0.0008 + Math.random() * 0.0011;
+      sparks.push({
+        x: cx, y: cy,
+        vx: Math.cos(ang) * spd * 0.75,
+        vy: Math.sin(ang) * spd,
+        life: 1.0,
+        decay: 0.018 + Math.random() * 0.01,
+        size: 3 + (i % 3),
+        color: ['#1cdbe3', '#c2fffb', '#ff6ea8', '#ffe699'][i % 4],
+      });
+    }
+  }
+
+  function triggerLike(slotId, sourceLabel) {
+    const el = slotEls[slotId] || slotEls.afu;
+    const s = el.meta;
+    const st = slotState[s.id];
+    pulses.push({
+      slotId: s.id,
+      path: s.ledPath,
+      mode: 'like',
+      t: 0,
+      speed: 0.0135,
+      onArrive: () => spawnHeartBurst(s.id),
+    });
+    focusSlot(s.id);
+    showBanner('♥ 玫瑰红星光正沿金属管爬升至「' + st.title + '」', {
+      mode: 'like',
+      thumb: st.isCustom ? st.img : (gifEnabled ? st.gif : st.img),
+    });
+  }
+
+  function applyUpload(payload) {
+    const targetId = slotEls[payload.slotId] ? payload.slotId : 'afu';
+    const el = slotEls[targetId];
+    const st = slotState[targetId];
+    const isGif = Boolean(payload.isGif || (payload.img && payload.img.startsWith('data:image/gif')));
+
+    // Fire cyan-rose upload data stream up the metal trunk first, then flip screen on arrival!
+    pulses.push({
+      slotId: targetId,
+      path: el.meta.ledPath,
+      mode: 'upload',
+      t: 0,
+      speed: 0.0175,
+      onArrive: () => {
+        st.title = payload.title || '课间新碎片';
+        st.msg = payload.msg || '刚上传到像素树的校园瞬间～';
+        st.author = payload.author || '匿名同学';
+        st.cat = payload.cat || 'daily';
+        st.catLabel = payload.catLabel || '日常';
+        st.bg = payload.bg || '#ff9ec7';
+        st.isCustom = true;
+        st.isGif = isGif;
+        st.img = payload.img;
+        st.sideImg = payload.sideImg || makeSideExtension(st.bg, st.title);
+        st.time = '刚刚';
+        refreshSlotVisual(targetId);
+        focusSlot(targetId);
+        spawnUploadCelebration(targetId);
+        broadcastStateSnapshot();
+      },
+    });
+    showBanner('✦ 新碎片「' + (payload.title || '课间新碎片') + '」正在上传至 ' + el.meta.shortLabel, {
+      mode: 'upload',
+      thumb: payload.img,
+      isGif,
+    });
+  }
+
+  // ---- 8. 60fps Canvas Animation Loop ----
+  let frameTick = 0;
+  function renderFx() {
+    frameTick++;
+    const w = stagePxW;
+    const h = stagePxH;
+    fxCtx.clearRect(0, 0, w, h);
+
+    // 1) Gentle rising ambient pixel motes
+    for (const m of ambientMotes) {
+      m.y -= m.vy;
+      if (m.y < 0.08) { m.y = 0.78; m.x = 0.34 + Math.random() * 0.26; }
+      const alpha = (dayMode ? 0.22 : 0.45) * (0.55 + 0.45 * Math.sin(frameTick * 0.05 + m.phase));
+      fxCtx.fillStyle = m.col;
+      fxCtx.globalAlpha = alpha;
+      fxCtx.fillRect(Math.round(m.x * w), Math.round(m.y * h), m.sz, m.sz);
+    }
+    fxCtx.globalAlpha = 1;
+
+    // 2) Active LED Pipe Starlight Pulses (strictly along Blender real pipe polylines!)
+    for (let i = pulses.length - 1; i >= 0; i--) {
+      const p = pulses[i];
+      p.t += p.speed;
+      const pts = p.path;
+      const isUpload = p.mode === 'upload';
+
+      // Illuminate full active pipe path softly as energy surges
+      fxCtx.save();
+      fxCtx.globalCompositeOperation = 'lighter';
+      fxCtx.beginPath();
+      pts.forEach(([nx, ny], idx) => {
+        if (idx === 0) fxCtx.moveTo(nx * w, ny * h);
+        else fxCtx.lineTo(nx * w, ny * h);
+      });
+      fxCtx.strokeStyle = isUpload ? 'rgba(28,219,227,0.34)' : 'rgba(255,36,104,0.36)';
+      fxCtx.lineWidth = Math.max(3, w * 0.0032);
+      fxCtx.lineCap = 'square';
+      fxCtx.lineJoin = 'miter';
+      fxCtx.stroke();
+
+      // Draw multi-segment glowing comet tail hugging every 90-degree pipe bend!
+      const tailSteps = 26;
+      const tailSpan = 0.24;
+      for (let k = tailSteps; k >= 0; k--) {
+        const u = p.t - (k / tailSteps) * tailSpan;
+        if (u < 0 || u > 1) continue;
+        const [px, py] = samplePolyline(pts, u);
+        const ratio = 1 - k / tailSteps; // 1 at head, 0 at tail end
+        const x = px * w;
+        const y = py * h;
+        const sz = Math.max(2, Math.round((w * 0.0044) * (0.38 + 0.88 * ratio)));
+
+        // Outer neon bloom square
+        fxCtx.globalAlpha = ratio * 0.38;
+        fxCtx.fillStyle = isUpload ? '#1cdbe3' : '#ff1f64';
+        fxCtx.fillRect(Math.round(x - sz * 1.15), Math.round(y - sz * 1.15), sz * 2.3, sz * 2.3);
+
+        // Core crisp pixel block hugging the thin brushed-titanium LED channel
+        fxCtx.globalAlpha = 0.40 + ratio * 0.60;
+        fxCtx.fillStyle = ratio > 0.72
+          ? '#fff6fa'
+          : (isUpload ? (ratio > 0.35 ? '#7efcf5' : '#1cdbe3') : (ratio > 0.35 ? '#ff5c99' : '#e61252'));
+        fxCtx.fillRect(Math.round(x - sz * 0.42), Math.round(y - sz * 0.42), Math.max(2, sz * 0.84), Math.max(2, sz * 0.84));
+      }
+
+      // Shed tiny pixel sparks along the climbing starlight head
+      if (p.t <= 1.0 && frameTick % 2 === 0) {
+        const [hx, hy] = samplePolyline(pts, p.t);
+        sparks.push({
+          x: hx + (Math.random() - 0.5) * 0.004,
+          y: hy + (Math.random() - 0.5) * 0.004,
+          vx: (Math.random() - 0.5) * 0.0005,
+          vy: -0.0003 - Math.random() * 0.0006,
+          life: 1.0,
+          decay: 0.035,
+          size: 3,
+          color: isUpload ? '#a8fffb' : '#ff85b8',
+        });
+      }
+      fxCtx.restore();
+
+      if (p.t >= 1.02) {
+        if (p.onArrive) p.onArrive();
+        pulses.splice(i, 1);
+      }
+    }
+
+    // 3) Pixel Sparks
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const spk = sparks[i];
+      spk.x += spk.vx;
+      spk.y += spk.vy;
+      spk.life -= spk.decay;
+      if (spk.life <= 0) { sparks.splice(i, 1); continue; }
+      fxCtx.globalAlpha = Math.max(0, spk.life);
+      fxCtx.fillStyle = spk.color;
+      fxCtx.fillRect(Math.round(spk.x * w), Math.round(spk.y * h), spk.size, spk.size);
+    }
+    fxCtx.globalAlpha = 1;
+
+    // 4) Blooming 8-Bit Pixel Hearts (ZERO like counts!)
+    for (let i = heartBursts.length - 1; i >= 0; i--) {
+      const hb = heartBursts[i];
+      hb.x += hb.vx + Math.sin(frameTick * 0.14 + hb.wobble) * 0.00018;
+      hb.y += hb.vy;
+      hb.vy *= 0.985;
+      hb.life -= hb.decay;
+      if (hb.life <= 0) { heartBursts.splice(i, 1); continue; }
+      drawPixelHeart(fxCtx, hb.x * w, hb.y * h, hb.px, hb.color, hb.life);
+    }
+
+    requestAnimationFrame(renderFx);
+  }
+  requestAnimationFrame(renderFx);
+
+  // ---- 9. Public Real-Time Sync Channel (MQTT over WSS + BroadcastChannel) ----
+  const syncDot = document.getElementById('sync-dot');
+  const syncText = document.getElementById('sync-text');
+
+  function getCompactSnapshot() {
+    const slots = {};
+    for (const s of DATA.slots) {
+      const st = slotState[s.id];
+      // Keep sync snapshot compact: send metadata + uploaded image if <= 140KB
+      slots[s.id] = {
+        id: st.id,
+        title: st.title,
+        msg: st.msg,
+        author: st.author,
+        cat: st.cat,
+        catLabel: st.catLabel,
+        bg: st.bg,
+        isCustom: st.isCustom,
+        isGif: st.isGif,
+        img: (st.isCustom && st.img && st.img.length < 180000) ? st.img : (st.isCustom ? null : st.img),
+        time: st.time,
+      };
+    }
+    return { type: 'state_sync', dayMode, gifEnabled, focusedSlotId, slots };
+  }
+
+  let sync = null;
+  function broadcastStateSnapshot() {
+    if (!sync) return;
+    sync.send(getCompactSnapshot(), { state: true, retain: true });
+  }
+
+  sync = new PixelSyncChannel({
+    room,
+    role: 'desktop',
+    customWs,
+    onStatus: (st) => {
+      syncText.textContent = st.text;
+      syncDot.className = 'led-dot' + (st.state === 'online' ? ' online' : st.state === 'reconnecting' ? ' err' : '');
+    },
+    onMessage: (msg) => {
+      if (msg.type === 'like') {
+        triggerLike(msg.slotId || 'afu', '手机端');
+      } else if (msg.type === 'upload') {
+        applyUpload(msg);
+      } else if (msg.type === 'focus') {
+        if (slotState[msg.slotId]) focusSlot(msg.slotId);
+      } else if (msg.type === 'fortune') {
+        triggerFortune(msg.fortuneIdx, msg.author || '手机端');
+      } else if (msg.type === 'theme') {
+        setDayMode(Boolean(msg.dayMode), false);
+      } else if (msg.type === 'gif_toggle') {
+        setGifMode(Boolean(msg.gifEnabled), false);
+      } else if (msg.type === 'sync_req' || msg.type === 'hello') {
+        broadcastStateSnapshot();
+      }
+    },
+  });
+
+  // ---- 10. Render Offline Pixel QR Code ----
+  const mobileUrl = getMobileUrl();
+  document.getElementById('room-label').textContent = 'ROOM: ' + room.toUpperCase();
+  try {
+    PixelQR.renderQrToCanvas(document.getElementById('qr-canvas'), mobileUrl, { size: 168 });
+  } catch (e) {
+    console.warn('QR render error:', e);
+  }
+
+  // ---- 11. Desktop Toolbar & Keyboard Shortcuts ----
+  function setDayMode(isDay, notify) {
+    dayMode = isDay;
+    document.body.classList.toggle('day-mode', dayMode);
+    document.getElementById('btn-theme').textContent = dayMode ? '🌙 切夜景' : '☀️ 切日景';
+    if (notify) sync.send({ type: 'theme', dayMode });
+  }
+  function setGifMode(mode, notify) {
+    gifEnabled = mode;
+    const label = gifEnabled === 'all' ? '🎬 动图：全开' : (gifEnabled ? '🎬 动图：精选' : '🖼️ 动图：静');
+    document.getElementById('btn-gif').textContent = label;
+    for (const s of DATA.slots) refreshSlotVisual(s.id);
+    focusSlot(focusedSlotId);
+    if (notify) sync.send({ type: 'gif_toggle', gifEnabled });
+  }
+
+  document.getElementById('btn-theme').addEventListener('click', () => setDayMode(!dayMode, true));
+  document.getElementById('btn-gif').addEventListener('click', () => {
+    const next = gifEnabled === true ? 'all' : (gifEnabled === 'all' ? false : true);
+    setGifMode(next, true);
+  });
+  document.getElementById('btn-demo-like').addEventListener('click', () => {
+    const ids = DATA.slots.map(s => s.id);
+    const next = ids[Math.floor(Math.random() * ids.length)];
+    triggerLike(next, '演示');
+  });
+  document.getElementById('btn-lucky').addEventListener('click', () => triggerFortune(null, '现场点击'));
+  luckyHotspot.addEventListener('click', () => triggerFortune(null, '问号方块'));
+
+  document.getElementById('btn-full').addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen && document.exitFullscreen();
+    }
+  });
+
+  const toggleHud = () => document.body.classList.toggle('hud-hidden');
+  document.getElementById('btn-hide-hud').addEventListener('click', toggleHud);
+  document.getElementById('restore-hud-btn').addEventListener('click', toggleHud);
+
+  const qrHud = document.getElementById('qr-hud');
+  const qrBtn = document.getElementById('btn-qr-collapse');
+  const toggleQr = () => {
+    const collapsed = qrHud.classList.toggle('collapsed');
+    qrBtn.textContent = collapsed ? '展开扫码' : '收起';
+  };
+  qrBtn.addEventListener('click', toggleQr);
+
+  document.getElementById('btn-copy-link').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(mobileUrl);
+      showBanner('✓ 已复制手机端链接，可直接发微信/手机浏览器打开');
+    } catch (_) {
+      prompt('复制以下链接到手机打开：', mobileUrl);
+    }
+  });
+  document.getElementById('btn-open-mobile').addEventListener('click', () => {
+    window.open(mobileUrl, 'pxg_mobile_sim', 'width=418,height=880,resizable=yes');
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'h' || e.key === 'H') toggleHud();
+    if (e.key === 'q' || e.key === 'Q') toggleQr();
+    if (e.key === 'd' || e.key === 'D') setDayMode(!dayMode, true);
+    if (e.key === 'l' || e.key === 'L') triggerLike(focusedSlotId, '快捷键');
+  });
+
+  // Gentle opening welcome pulse 1.2s after load so the stage feels alive right away!
+  setTimeout(() => {
+    pulses.push({
+      slotId: 'afu',
+      path: slotEls.afu.meta.ledPath,
+      mode: 'like',
+      t: 0,
+      speed: 0.013,
+      onArrive: () => spawnHeartBurst('afu'),
+    });
+  }, 1100);
+})();
+</script>
+</body>
+</html>

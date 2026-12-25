@@ -1,0 +1,1159 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1c8cf5">
+<title>像素出格 · 像素小岛手机互动端</title>
+<style>
+@font-face{
+  font-family:"Silkscreen";
+  src:url("assets/fonts/Silkscreen-Bold.ttf") format("truetype");
+  font-weight:700;
+  font-display:swap;
+}
+:root{
+  --ink:#141e47;
+  --cream:#fffef7;
+  --cream-sh:#b8dcf2;
+  --sky-box:#edf8ff;
+  --txt:#141e47;
+  --mut:#4a608f;
+  --cy-hi:#c7fffb;
+  --cy-mid:#18d4de;
+  --cy-sh:#0a748f;
+  --pk-hi:#ffb8d4;
+  --pk-mid:#f5286b;
+  --pk-sh:#910c3c;
+  --sk-hi:#ffffff;
+  --sk-mid:#cdeeff;
+  --sk-sh:#5fa7d6;
+  --gd-hi:#fff9cc;
+  --gd-mid:#ffd047;
+  --gd-sh:#a66c0a;
+}
+*{box-sizing:border-box;border-radius:0!important;-webkit-tap-highlight-color:transparent}
+img,canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+html,body{
+  margin:0;width:100%;min-height:100%;
+  background-color:#45adf9;
+  color:var(--txt);
+  font-family:"Microsoft YaHei","PingFang SC","Consolas",monospace,sans-serif;
+}
+body{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100dvh;padding:16px 12px;
+  background-size:cover;background-position:center;background-repeat:no-repeat;
+}
+
+/* ==== Bright Sunny Pixel-Sky Smartphone Portrait (390x844 on PC, Full-Bleed on Phone) ==== */
+.phone{
+  width:390px;max-width:100%;min-width:0;
+  height:min(844px, 95dvh);
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+  background-color:#45adf9;
+  background-size:100% 100%;
+  border:6px solid var(--ink);
+  box-shadow:
+    inset 0 0 0 3px #ffffff,
+    0 0 0 4px #8cd4ff,
+    0 0 0 7px var(--ink),
+    10px 10px 0 rgba(20,30,71,.36);
+}
+.status-bar{
+  height:26px;padding:4px 12px 0;
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:"Silkscreen","Consolas",monospace;font-size:10px;font-weight:700;
+  color:#fff;text-shadow:2px 2px 0 var(--ink);
+  flex-shrink:0;
+}
+
+/* Cream-White Top Header Card */
+.app-header{
+  margin:4px 10px 6px;padding:7px 9px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--cream);
+  border:3px solid var(--ink);
+  box-shadow:inset 3px 3px 0 #ffffff, inset -3px -3px 0 var(--cream-sh), 3px 3px 0 rgba(20,30,71,.30);
+  flex-shrink:0;
+}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.tree-logo-box{
+  width:42px;height:42px;flex-shrink:0;
+  border:3px solid var(--ink);
+  box-shadow:inset 2px 2px 0 var(--cy-hi), inset -2px -2px 0 var(--cy-sh);
+  padding:1px;background:#2d9bf5;
+}
+.tree-logo-box canvas{width:100%;height:100%;display:block}
+.brand-title{font-size:14.5px;font-weight:900;color:var(--ink);line-height:1.15}
+.brand-sub{font-family:"Silkscreen","Consolas",monospace;font-size:8.5px;font-weight:700;color:#128ca6;letter-spacing:.05em}
+.sync-pill{
+  font-size:10px;font-weight:900;color:#1a1004;
+  background:var(--gd-mid);
+  border:2px solid var(--ink);
+  box-shadow:inset 2px 2px 0 var(--gd-hi), inset -2px -2px 0 var(--gd-sh);
+  padding:4px 7px;display:flex;align-items:center;gap:4px;
+  flex-shrink:0;cursor:pointer;
+}
+.sync-pill.online{
+  color:#0b2b1d;background:#76f2b4;
+  box-shadow:inset 2px 2px 0 #d9ffec, inset -2px -2px 0 #269c65;
+}
+.px-dot{width:6px;height:6px;background:currentColor;display:inline-block}
+
+/* Chunky 3D Beveled Pixel Buttons (V5 Sunny Theme) */
+.px-btn{
+  border:3px solid var(--ink);font-family:inherit;font-weight:900;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform .06s;user-select:none;touch-action:manipulation;
+}
+.px-btn:active{transform:translateY(2px)}
+.px-cyan{
+  background:var(--cy-mid);color:#061a29;
+  box-shadow:inset 3px 3px 0 var(--cy-hi), inset -3px -4px 0 var(--cy-sh), 2px 2px 0 rgba(20,30,71,.35);
+}
+.px-rose{
+  background:var(--pk-mid);color:#fff;text-shadow:1px 1px 0 var(--pk-sh);
+  box-shadow:inset 3px 3px 0 var(--pk-hi), inset -3px -4px 0 var(--pk-sh), 2px 2px 0 rgba(20,30,71,.35);
+}
+.px-sky{
+  background:var(--sk-mid);color:var(--ink);
+  box-shadow:inset 2px 2px 0 var(--sk-hi), inset -2px -3px 0 var(--sk-sh), 2px 2px 0 rgba(20,30,71,.25);
+}
+.px-gold{
+  background:var(--gd-mid);color:#1a1004;
+  box-shadow:inset 2px 2px 0 var(--gd-hi), inset -2px -3px 0 var(--gd-sh), 2px 2px 0 rgba(20,30,71,.28);
+}
+
+/* Bright Sunny Tree Monitor Frame */
+.tree-stage{
+  margin:0 10px 6px;
+  background:var(--cream);
+  border:3px solid var(--ink);
+  box-shadow:inset 3px 3px 0 #ffffff, inset -3px -3px 0 var(--cream-sh), 3px 3px 0 rgba(20,30,71,.30);
+  padding:6px 7px 5px;
+  position:relative;flex-shrink:0;min-width:0;max-width:100%;
+}
+.stage-top{
+  display:flex;justify-content:space-between;align-items:center;gap:6px;
+  font-size:10px;font-weight:900;color:var(--ink);margin-bottom:4px;min-width:0;
+}
+.canvas-wrap{
+  width:100%;position:relative;overflow:hidden;
+  border:3px solid var(--ink);background:#3ea9fa;
+  aspect-ratio:680 / 286;
+}
+.tree-canvas{
+  width:100%;height:100%;display:block;min-width:0;max-width:100%;cursor:pointer;
+}
+.quick-bar{
+  margin-top:5px;display:grid;grid-template-columns:1fr 1fr;gap:6px;
+}
+.quick-bar .px-btn{font-size:10.5px;padding:4px 6px;border-width:2px}
+
+/* Toast Banner */
+.toast{
+  position:absolute;top:90px;left:50%;transform:translateX(-50%);
+  background:var(--pk-mid);color:#fff;font-size:11px;font-weight:900;
+  padding:6px 12px;border:3px solid var(--ink);
+  box-shadow:inset 2px 2px 0 var(--pk-hi), inset -2px -2px 0 var(--pk-sh), 3px 3px 0 rgba(20,30,71,.35);
+  white-space:nowrap;opacity:0;pointer-events:none;z-index:45;transition:opacity .2s;
+  max-width:92%;overflow:hidden;text-overflow:ellipsis;
+}
+.toast.show{opacity:1}
+
+/* Section Title & Beveled Filter Tabs */
+.feed-head{
+  padding:2px 11px 5px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.feed-head h2{
+  margin:0;font-size:12.5px;font-weight:900;color:#fff;
+  background:var(--ink);padding:2px 8px;border:2px solid #fff;
+  letter-spacing:.02em;
+}
+.chips{display:flex;gap:5px;padding:0 10px 6px;overflow-x:auto;flex-shrink:0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{font-size:10.5px;padding:4px 9px;white-space:nowrap}
+
+/* Cream-White Stardew RPG Cards */
+.feed{
+  flex:1;overflow-y:auto;padding:0 10px 88px;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  display:flex;flex-direction:column;gap:8px;scrollbar-width:none;
+}
+.feed::-webkit-scrollbar{display:none}
+.card{
+  background:var(--cream);
+  border:3px solid var(--ink);
+  box-shadow:inset 3px 3px 0 #ffffff, inset -3px -3px 0 var(--cream-sh), 3px 3px 0 rgba(20,30,71,.28);
+  padding:8px;display:flex;align-items:center;gap:9px;cursor:pointer;
+}
+.card.focused{
+  background:#f5feff;
+  box-shadow:inset 0 0 0 2px var(--cy-mid), inset -3px -3px 0 #a3ecf5, 3px 3px 0 rgba(20,30,71,.35);
+}
+.thumb{
+  width:64px;height:64px;flex-shrink:0;position:relative;
+  border:3px solid var(--ink);background:#fff;overflow:hidden;
+}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.gif-chip{
+  position:absolute;right:1px;bottom:1px;
+  font-family:"Silkscreen",monospace;font-size:8px;
+  background:var(--gd-mid);color:#1a1004;padding:1px 3px;
+  border:1px solid var(--ink);
+}
+.card-body{flex:1;min-width:0}
+.card-title-row{display:flex;align-items:center;gap:5px;margin-bottom:2px}
+.card-title{
+  font-size:13px;font-weight:900;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cat-tag{
+  font-size:9px;font-weight:900;padding:1px 5px;flex-shrink:0;
+  border:1.5px solid var(--ink);color:var(--ink);background:#aef7ea;
+}
+.cat-tag.pet{background:#ffb8d4}
+.cat-tag.campus{background:#ffe575}
+.cat-tag.xmas{background:#a8e3ff}
+.card-msg{
+  margin:0 0 4px;font-size:11px;line-height:1.34;color:#273866;font-weight:700;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.card-meta{
+  font-size:9px;color:var(--mut);font-family:"Consolas",monospace;font-weight:700;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.heart-btn{width:50px;height:50px;flex-shrink:0;padding:0}
+.heart-btn svg{width:28px;height:28px;display:block}
+
+/* Oversized Bottom Dual Arcade Dock */
+.bottom-dock{
+  position:absolute;left:0;right:0;bottom:0;
+  padding:9px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  background:rgba(255,254,247,.94);
+  border-top:3px solid var(--ink);
+  box-shadow:inset 0 2px 0 #ffffff;
+  display:grid;grid-template-columns:1fr 1.08fr;gap:9px;z-index:25;
+}
+.big-cta{height:60px;padding:0 10px;min-width:0}
+.cta-icon{width:32px;height:32px;flex-shrink:0;display:grid;place-items:center}
+.cta-icon svg{width:30px;height:30px;display:block}
+.cta-text{display:flex;flex-direction:column;align-items:flex-start;line-height:1.12}
+.cta-main{font-size:14.5px;font-weight:900;letter-spacing:.03em}
+.cta-sub{font-size:9px;font-weight:800;opacity:.92}
+
+/* Bright Cream-White Stardew Upload Dialog (Photo + GIF!) */
+.sheet-backdrop{
+  position:absolute;inset:0;background:rgba(20,40,80,.42);
+  opacity:0;pointer-events:none;transition:opacity .2s;z-index:35;
+}
+.sheet-backdrop.open{opacity:1;pointer-events:auto}
+.sheet{
+  position:absolute;left:7px;right:7px;bottom:7px;max-height:90%;
+  background:var(--cream);
+  border:4px solid var(--ink);
+  box-shadow:inset 0 0 0 3px var(--cy-mid), inset 0 0 0 5px #ffffff, 0 -5px 0 rgba(20,30,71,.30);
+  padding:11px 13px 13px;
+  transform:translateY(110%);transition:transform .24s steps(6, end);
+  z-index:40;overflow-y:auto;scrollbar-width:none;
+}
+.sheet::-webkit-scrollbar{display:none}
+.sheet.open{transform:translateY(0)}
+.sheet-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-bottom:7px;margin-bottom:9px;border-bottom:3px dashed #7cc8e8;
+}
+.sheet-head h3{margin:0;font-size:14.5px;font-weight:900;color:var(--ink)}
+.close-btn{width:32px;height:32px;font-size:16px;padding:0}
+.preview-box{
+  background:var(--sky-box);border:3px solid var(--ink);
+  box-shadow:inset 2px 2px 0 #ffffff, inset -2px -2px 0 #b3d9f2;
+  padding:9px;display:flex;align-items:center;gap:11px;margin-bottom:9px;
+}
+.preview-frame{
+  width:102px;height:102px;flex-shrink:0;position:relative;
+  border:3px solid var(--ink);box-shadow:0 0 0 3px #ff9ec7;
+  background:#ff9ec7;overflow:hidden;
+}
+.preview-frame canvas,.preview-frame img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+}
+.preview-badge{
+  position:absolute;left:2px;bottom:2px;z-index:3;
+  font-family:"Silkscreen",monospace;font-size:8px;
+  background:var(--ink);color:#ffe699;padding:2px 4px;
+}
+.upload-ctrl{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pick-btn{padding:8px 8px;font-size:11.5px;width:100%}
+.demo-row{display:flex;gap:4px;flex-wrap:wrap}
+.demo-btn{font-size:9.5px;padding:3px 6px;border-width:2px}
+.field{margin-bottom:8px}
+.field label{display:block;font-size:10.5px;font-weight:900;color:var(--ink);margin-bottom:3px}
+.field input,.field textarea,.field select{
+  width:100%;background:#edf8ff;color:var(--ink);
+  border:3px solid var(--ink);box-shadow:inset 2px 2px 0 #b8dcf2;
+  font-family:inherit;font-size:12px;font-weight:800;padding:6px 8px;outline:none;
+}
+.field textarea{resize:none;height:52px;line-height:1.35}
+.swatches{display:flex;gap:8px}
+.swatch{
+  width:28px;height:28px;cursor:pointer;border:3px solid var(--ink);
+  box-shadow:inset 2px 2px 0 rgba(255,255,255,.7), inset -2px -2px 0 rgba(0,0,0,.22);
+}
+.swatch.active{outline:3px solid var(--pk-mid);outline-offset:1px}
+.submit-cta{width:100%;height:50px;font-size:14.5px;margin-top:4px}
+
+@media (max-width:540px){
+  html,body{
+    width:100%;height:100%;height:100dvh;min-height:-webkit-fill-available;
+    padding:0;margin:0;overflow:hidden;display:block;
+  }
+  .phone{
+    width:100%;max-width:100vw;height:100%;height:100dvh;min-width:0;
+    border:none;box-shadow:none;overflow-x:hidden;
+  }
+  .status-bar{
+    height:auto;min-height:24px;
+    padding:calc(4px + env(safe-area-inset-top, 0px)) 12px 2px;
+  }
+  .canvas-wrap{max-height:24dvh}
+  .feed{padding:0 10px calc(86px + env(safe-area-inset-bottom, 0px))}
+  .bottom-dock{padding:8px 10px calc(10px + env(safe-area-inset-bottom, 0px))}
+  .sheet{max-height:89dvh;padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px))}
+}
+@media (max-width:380px){
+  .app-header{margin:3px 8px 5px;padding:6px 8px}
+  .tree-logo-box{width:36px;height:36px}
+  .brand-title{font-size:13.5px}
+  .big-cta{height:54px;padding:0 7px}
+  .cta-main{font-size:13.5px}
+}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="status-bar">
+    <span id="room-tag">LV.04 · ROOM PXG</span>
+    <span id="live-time">15:54 · 5G</span>
+  </div>
+
+  <div class="app-header">
+    <div class="brand">
+      <div class="tree-logo-box"><canvas id="tree-logo" width="20" height="20"></canvas></div>
+      <div>
+        <div class="brand-title">像素出格 · 像素小岛</div>
+        <div class="brand-sub">PIXELS BEYOND THE GRID</div>
+      </div>
+    </div>
+    <button type="button" class="sync-pill" id="sync-pill"><span class="px-dot"></span><span id="sync-label">连接中</span></button>
+  </div>
+
+  <div class="tree-stage">
+    <div class="stage-top">
+      <span>▶ 实时像素树 · 点击树叶或爱心</span>
+      <span id="focus-label" style="color:#d91f5c">★ 阿福探头</span>
+    </div>
+    <div class="canvas-wrap"><canvas class="tree-canvas" id="mini-tree" width="680" height="286"></canvas></div>
+    <div class="quick-bar">
+      <button class="px-btn px-gold" id="btn-remote-lucky">? 大屏抽幸运签</button>
+      <button class="px-btn px-sky" id="btn-remote-theme">☀️ 切大屏日/夜景</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="feed-head">
+    <h2>■ 被上传的校园信息</h2>
+  </div>
+  <div class="chips" id="chips">
+    <button class="px-btn px-cyan chip active" data-cat="all">全部</button>
+    <button class="px-btn px-sky chip" data-cat="pet">宠物</button>
+    <button class="px-btn px-sky chip" data-cat="daily">日常</button>
+    <button class="px-btn px-sky chip" data-cat="campus">活动</button>
+    <button class="px-btn px-sky chip" data-cat="xmas">圣诞</button>
+  </div>
+
+  <div class="feed" id="feed"></div>
+
+  <div class="bottom-dock">
+    <button class="px-btn px-rose big-cta" id="big-like">
+      <span class="cta-icon" id="icon-heart-dock"></span>
+      <span class="cta-text">
+        <span class="cta-main">送出星光</span>
+        <span class="cta-sub">LIKE · 传红光</span>
+      </span>
+    </button>
+    <button class="px-btn px-cyan big-cta" id="big-upload">
+      <span class="cta-icon" id="icon-upload-dock"></span>
+      <span class="cta-text">
+        <span class="cta-main">上传碎片</span>
+        <span class="cta-sub">照片 / GIF 上树</span>
+      </span>
+    </button>
+  </div>
+
+  <div class="sheet-backdrop" id="backdrop"></div>
+  <div class="sheet" id="sheet">
+    <div class="sheet-head">
+      <h3>★ 上传我的课间碎片</h3>
+      <button class="px-btn px-sky close-btn" id="close-sheet">×</button>
+    </div>
+    <div class="preview-box">
+      <div class="preview-frame" id="preview-frame">
+        <canvas id="pixel-preview" width="48" height="48"></canvas>
+        <img id="gif-preview" style="display:none" alt="GIF预览">
+        <span class="preview-badge" id="preview-badge">48×48 PNG</span>
+      </div>
+      <div class="upload-ctrl">
+        <label class="px-btn px-cyan pick-btn">
+          <span>选照片 / GIF 动图</span>
+          <input type="file" accept="image/*,image/gif" style="display:none" id="file-input">
+        </label>
+        <div style="font-size:9.5px;color:#3b5280;font-weight:800">一键试传（含 GIF 动图）：</div>
+        <div class="demo-row" id="demo-row"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label>■ 投放至电脑大屏的哪块树叶屏？</label>
+      <select id="in-slot"></select>
+    </div>
+    <div class="field">
+      <label>■ 选择明亮底色边框（远看更显眼）</label>
+      <div class="swatches" id="swatches"></div>
+    </div>
+    <div class="field">
+      <label>■ 标题</label>
+      <input id="in-title" value="奶糖招手 GIF">
+    </div>
+    <div class="field">
+      <label>■ 被上传的信息正文</label>
+      <textarea id="in-msg">会动的像素小猫送上树！路过挑空花园记得挥挥手～</textarea>
+    </div>
+    <div class="field" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div>
+        <label>■ 分类</label>
+        <select id="in-cat">
+          <option value="pet" selected>宠物</option>
+          <option value="daily">日常分享</option>
+          <option value="campus">校园活动</option>
+          <option value="xmas">圣诞限定</option>
+        </select>
+      </div>
+      <div>
+        <label>■ 署名（可匿名）</label>
+        <input id="in-author" value="环设同学·匿名">
+      </div>
+    </div>
+    <button class="px-btn px-rose submit-cta" id="submit-upload">✦ 发送 · 实时上大屏</button>
+  </div>
+</div>
+
+<script src="js/stage-data.js"></script>
+<script src="js/gif-encoder.js"></script>
+<script src="js/sync.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const DATA = window.STAGE_DATA;
+  if (!DATA) {
+    document.body.innerHTML = '<div style="padding:28px;color:#141e47;font-weight:900;background:#fffef7;border:4px solid #141e47;margin:20px;line-height:1.7">请通过公网网址打开本页面（不要单独发送单个 mobile.html 文件哦），确保与电脑大屏正常实时连通。</div>';
+    return;
+  }
+
+  const sp = new URLSearchParams(location.search);
+  const room = sp.get('room') || localStorage.getItem('pxg_room_id') || 'pxg2026';
+  const customWs = sp.get('ws') || '';
+  document.getElementById('room-tag').textContent = 'LV.04 · ROOM ' + room.toUpperCase();
+
+  const SVG_HEART = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#141e47" d="M2 2h4v1h1v1h2V3h1V2h4v1h1v1h1v4h-1v2h-2v2h-2v2H9v1H7v-1H5v-2H3v-2H2V8H1V4h1V3z"/><path fill="#fff5f9" d="M3 3h3v1h1v1h2V4h1V3h3v1h1v4h-1v2h-2v2h-2v2H7v-2H5v-2H3V8H2V4h1z"/><path fill="#ffbfd6" d="M4 4h2v1H4z"/></svg>';
+  const SVG_UPLOAD_DARK = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#061a29" d="M7 1h2v1h1v1h1v1h1v1h-2v5H6V5H4V4h1V3h1V2h1zM2 11h2v2h8v-2h2v4H2z"/></svg>';
+  document.getElementById('icon-heart-dock').innerHTML = SVG_HEART;
+  document.getElementById('icon-upload-dock').innerHTML = SVG_UPLOAD_DARK;
+
+  // ---- 1. Procedural V5 Sunny Pixel-Sky Background (Clouds + Shooting Stars + Spring Grass!) ----
+  function buildSunnySkyUri(w, h, grassRows, clouds, stars, seed) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    const sky = ['#1c8cf5', '#45adf9', '#7bcaff', '#bce9ff'];
+    const b1 = Math.floor(h * 0.27), b2 = Math.floor(h * 0.62), b3 = Math.floor(h * 0.84);
+    const grassY = h - grassRows;
+
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let col = sky[0];
+        if (y < b1 - 4) col = sky[0];
+        else if (y < b1 + 5) {
+          const d = (y - (b1 - 4)) / 9;
+          if (d < 0.30) col = ((x * 3 + y * 5) % 4 === 0) ? sky[1] : sky[0];
+          else if (d < 0.72) col = ((x + y) % 2 === 0) ? sky[1] : sky[0];
+          else col = ((x * 3 + y * 5) % 4 === 0) ? sky[0] : sky[1];
+        } else if (y < b2 - 5) col = sky[1];
+        else if (y < b2 + 5) {
+          const d = (y - (b2 - 5)) / 10;
+          if (d < 0.30) col = ((x * 5 + y * 3) % 4 === 0) ? sky[2] : sky[1];
+          else if (d < 0.72) col = ((x + y) % 2 === 0) ? sky[2] : sky[1];
+          else col = ((x * 5 + y * 3) % 4 === 0) ? sky[1] : sky[2];
+        } else if (y < b3 - 4) col = sky[2];
+        else if (y < b3 + 4) {
+          const d = (y - (b3 - 4)) / 8;
+          if (d < 0.32) col = ((x + y) % 3 === 0) ? sky[3] : sky[2];
+          else if (d < 0.72) col = ((x + y) % 2 === 0) ? sky[3] : sky[2];
+          else col = sky[3];
+        } else col = sky[3];
+        g.fillStyle = col;
+        g.fillRect(x, y, 1, 1);
+      }
+    }
+
+    // Chunky fluffy layered pixel clouds
+    clouds.forEach(([cx, cy, sc]) => {
+      [
+        [0,5,22,4,'#9cd8fc'],[1,4,20,4,'#cceeff'],[4,2,14,4,'#ffffff'],
+        [8,0,8,3,'#ffffff'],[2,3,7,3,'#ffffff'],[14,3,6,3,'#ffffff'],[5,6,13,2,'#d8f3ff'],
+      ].forEach(([bx,by,bw,bh,col]) => {
+        g.fillStyle = col;
+        g.fillRect(cx + bx * sc, cy + by * sc, bw * sc, bh * sc);
+      });
+    });
+
+    // Diagonal shooting stars
+    stars.forEach(([sx, sy, len, trailCol]) => {
+      for (let i = 0; i < len; i++) {
+        g.fillStyle = i < 3 ? '#ffdf59' : i < 6 ? '#ff9e5e' : trailCol;
+        g.fillRect(sx + i, sy - i, i < 5 ? 2 : 1, 1);
+      }
+      g.fillStyle = '#fff59e';
+      g.fillRect(sx - 1, sy, 3, 1); g.fillRect(sx, sy - 1, 1, 3);
+      g.fillStyle = '#ffffff'; g.fillRect(sx, sy, 1, 1);
+    });
+
+    // Sparkles
+    let s = seed >>> 0;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    for (let i = 0; i < 36; i++) {
+      const sx = 2 + Math.floor(rnd() * (w - 4));
+      const sy = 2 + Math.floor(rnd() * (grassY - 6));
+      g.fillStyle = ['#ffffff','#fff59e','#ffd1e8','#b8fff9'][i % 4];
+      g.fillRect(sx, sy, 1, 1);
+    }
+
+    // Spring pixel grass & tiny flowers
+    for (let x = 0; x < w; x++) {
+      const tuft = ((x * 7 + 3) % 5 === 0) ? 2 : ((x * 3) % 3 === 0 ? 1 : 0);
+      const topY = grassY - tuft;
+      g.fillStyle = '#62db46'; g.fillRect(x, topY, 1, h - topY);
+      g.fillStyle = '#9cf75c'; g.fillRect(x, topY, 1, 2);
+      g.fillStyle = '#38b53e'; g.fillRect(x, grassY + 3, 1, h - (grassY + 3));
+      g.fillStyle = '#268c3a'; g.fillRect(x, grassY + 6, 1, h - (grassY + 6));
+      if (x > 2 && x < w - 2 && x % 14 === 5) {
+        const fc = (x % 28 === 5) ? '#ff5c99' : '#ffdf59';
+        g.fillStyle = '#2d8c33'; g.fillRect(x, grassY - 1, 1, 1);
+        g.fillStyle = fc; g.fillRect(x - 1, grassY - 2, 3, 1); g.fillRect(x, grassY - 3, 1, 2);
+        g.fillStyle = '#ffffff'; g.fillRect(x, grassY - 2, 1, 1);
+      }
+    }
+    return c.toDataURL('image/png');
+  }
+
+  const phoneSky = buildSunnySkyUri(65, 141, 8, [[2,7,1],[38,12,1],[16,46,1],[42,82,1]], [[18,22,14,'#ff528e'],[50,20,12,'#ffffff'],[30,32,10,'#ff94b8']], 2026);
+  document.getElementById('phone').style.backgroundImage = 'url("' + phoneSky + '")';
+  document.body.style.backgroundImage = 'url("' + buildSunnySkyUri(130, 130, 9, [[4,10,1],[86,8,1],[20,70,1]], [[32,26,18,'#ff528e'],[98,24,15,'#ffffff']], 777) + '")';
+
+  // Custom Bright 20x20 Sunny Pixel Island Tree Emblem
+  (function paintLogo() {
+    const c = document.getElementById('tree-logo');
+    const g = c.getContext('2d');
+    const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    f(0, 0, 20, 10, '#2d9bf5'); f(0, 10, 20, 10, '#73caff');
+    f(2, 3, 4, 2, '#ffffff'); f(15, 2, 3, 1, '#ffffff');
+    f(3, 16, 14, 2, '#5c469c'); f(3, 15, 14, 1, '#7ee84a'); f(5, 18, 10, 1, '#3b2c6b');
+    f(9, 11, 2, 4, '#c9d8f0'); f(9, 11, 1, 1, '#ffffff');
+    f(9, 13, 1, 1, '#ff296b'); f(10, 12, 1, 1, '#ff80b5');
+    [
+      [6,3,3,2,'#1cdbe3'],[9,2,3,2,'#49c6ff'],[12,3,3,2,'#9570ff'],
+      [4,5,4,3,'#16b8c4'],[8,4,4,4,'#2ee6d6'],[12,5,4,3,'#7c55e8'],
+      [3,8,4,3,'#149ab0'],[7,8,6,3,'#35c8eb'],[13,8,4,3,'#ab52cc'],
+      [5,11,4,1,'#1cdbe3'],[11,11,4,1,'#9570ff'],
+    ].forEach(([x,y,w,h,col]) => f(x,y,w,h,col));
+    f(10, 6, 3, 2, '#ff3b7d'); f(11, 6, 1, 1, '#fff0f5');
+    f(5, 7, 2, 2, '#fff49e'); f(14, 9, 1, 1, '#fff49e');
+  })();
+
+  function tickClock() {
+    const d = new Date();
+    document.getElementById('live-time').textContent =
+      String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' · 5G';
+  }
+  tickClock();
+  setInterval(tickClock, 10000);
+
+  // ---- 2. App State (Synced with Desktop Big Screen) ----
+  let filter = 'all';
+  let focusedId = 'afu';
+  let remoteDayMode = false;
+  let selectedPastel = DATA.pastels[0].hex;
+  let pendingUpload = {
+    isGif: true,
+    dataUrl: null,
+    srcUrl: DATA.demos[0].src,
+  };
+
+  const posts = DATA.slots.map(s => ({
+    id: s.id,
+    slotId: s.id,
+    title: s.defaultTitle,
+    cat: s.defaultCat,
+    catLabel: s.defaultCatLabel,
+    msg: s.defaultMsg,
+    author: s.defaultAuthor,
+    time: '在线展示',
+    loc: s.shortLabel,
+    img: s.thumbImg || (s.id === 'cat' ? s.defaultGif : s.defaultImg),
+    video: s.defaultVideo || null,
+    sideImg: s.defaultSideImg || null,
+    isGif: s.id === 'cat',
+    isCustom: false,
+    bg: s.defaultBg,
+  }));
+
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function showToast(txt) {
+    toastEl.textContent = txt;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
+  }
+
+  // ---- 3. Bright Sunny Mini Pixel-Tree Radar (90° Stepped Pipes + L-Corner Wings!) ----
+  const miniCanvas = document.getElementById('mini-tree');
+  const mCtx = miniCanvas.getContext('2d');
+  const miniImgs = {};
+  const miniVids = {};
+  const miniSideImgs = {};
+  const miniNodes = [
+    { id: 'afu',     x: 256, y: 126, w: 86, h: 86, sideW: 36, branch: [[334,268],[334,218],[299,218],[299,176]] },
+    { id: 'xmas',    x: 416, y: 14,  w: 56, h: 56, sideW: 28, branch: [[344,268],[344,78],[396,78],[396,46],[444,46]] },
+    { id: 'train',   x: 386, y: 84,  w: 62, h: 56, sideW: 28, branch: [[348,268],[348,144],[417,144],[417,114]] },
+    { id: 'picnic',  x: 454, y: 152, w: 56, h: 54, sideW: 26, branch: [[354,268],[354,216],[428,216],[428,186],[482,186]] },
+    { id: 'food',    x: 438, y: 214, w: 82, h: 38, sideW: 24, branch: [[358,268],[358,244],[478,244],[478,232]] },
+    { id: 'cat',     x: 110, y: 154, w: 66, h: 66, sideW: 0,  branch: [[328,268],[328,228],[226,228],[226,192],[143,192]] },
+    { id: 'frisbee', x: 54,  y: 78,  w: 132,h: 44, sideW: 0,  branch: [[324,268],[324,136],[222,136],[222,102],[120,102]] },
+    { id: 'club',    x: 148, y: 16,  w: 84, h: 46, sideW: 0,  branch: [[330,268],[330,96],[244,96],[244,40],[190,40]] },
+  ];
+  const miniPulses = [];
+  const miniBursts = [];
+
+  function setMiniImg(slotId, url) {
+    const im = new Image(); im.src = url; miniImgs[slotId] = im;
+  }
+  posts.forEach(p => {
+    setMiniImg(p.slotId, p.img);
+    if (p.video) {
+      const v = document.createElement('video');
+      v.src = p.video;
+      v.autoplay = true;
+      v.loop = true;
+      v.muted = true;
+      v.playsInline = true;
+      v.setAttribute('playsinline', '');
+      v.setAttribute('webkit-playsinline', '');
+      v.play().catch(() => {});
+      miniVids[p.slotId] = v;
+    }
+    if (p.sideImg) { const si = new Image(); si.src = p.sideImg; miniSideImgs[p.slotId] = si; }
+  });
+
+  function lerpPts(pts, u) {
+    let total = 0; const segs = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+      segs.push(l); total += l;
+    }
+    let d = u * total;
+    for (let i = 0; i < segs.length; i++) {
+      if (d <= segs[i] || i === segs.length - 1) {
+        const f = segs[i] ? Math.min(1, d / segs[i]) : 0;
+        return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f];
+      }
+      d -= segs[i];
+    }
+    return pts[0];
+  }
+
+  function drawMiniHeart(x, y, s, col) {
+    mCtx.fillStyle = col;
+    const r = ['.##.##.','#######','#######','.#####.','..###..','...#...'];
+    for (let j = 0; j < r.length; j++) for (let i = 0; i < r[j].length; i++) {
+      if (r[j][i] === '#') mCtx.fillRect(Math.round(x + (i - 3.5) * s), Math.round(y + (j - 3) * s), s, s);
+    }
+  }
+
+  function drawMiniTree() {
+    mCtx.imageSmoothingEnabled = false;
+    // Bright sunny sky inside monitor (matches V5 screenshot!)
+    mCtx.fillStyle = '#33a0f7'; mCtx.fillRect(0, 0, 680, 118);
+    mCtx.fillStyle = '#75c8ff'; mCtx.fillRect(0, 118, 680, 96);
+    mCtx.fillStyle = '#b9e8ff'; mCtx.fillRect(0, 214, 680, 72);
+    // Checkerboard pixel dither bands
+    for (let x = 0; x < 680; x += 8) {
+      if ((x / 8) % 2 === 0) {
+        mCtx.fillStyle = '#75c8ff'; mCtx.fillRect(x, 112, 8, 8);
+        mCtx.fillStyle = '#b9e8ff'; mCtx.fillRect(x, 208, 8, 8);
+      }
+    }
+    // Crisp white pixel clouds in monitor
+    [[18,16],[546,20]].forEach(([cx, cy]) => {
+      mCtx.fillStyle = '#ffffff';
+      mCtx.fillRect(cx + 12, cy, 36, 10);
+      mCtx.fillRect(cx, cy + 10, 62, 12);
+    });
+    // Spring grass strip along bottom
+    mCtx.fillStyle = '#62db46'; mCtx.fillRect(0, 260, 680, 26);
+    mCtx.fillStyle = '#9cf75c'; mCtx.fillRect(0, 260, 680, 6);
+
+    // Translucent teal & orchid canopy blocks
+    mCtx.fillStyle = 'rgba(24,212,222,0.34)'; mCtx.fillRect(68, 34, 270, 182);
+    mCtx.fillStyle = 'rgba(135,98,255,0.30)'; mCtx.fillRect(338, 34, 240, 182);
+    mCtx.strokeStyle = '#141e47'; mCtx.lineWidth = 3; mCtx.strokeRect(68, 34, 510, 182);
+
+    // Island platform
+    mCtx.fillStyle = '#2b3f7d'; mCtx.fillRect(108, 262, 464, 18);
+    mCtx.fillStyle = '#18d4de'; mCtx.fillRect(108, 262, 232, 5);
+    mCtx.fillStyle = '#f5286b'; mCtx.fillRect(340, 262, 232, 5);
+
+    // 90° orthogonal titanium pipes
+    miniNodes.forEach(n => {
+      mCtx.beginPath();
+      n.branch.forEach(([x, y], i) => i === 0 ? mCtx.moveTo(x, y) : mCtx.lineTo(x, y));
+      mCtx.strokeStyle = '#141e47'; mCtx.lineWidth = 12; mCtx.stroke();
+      mCtx.strokeStyle = '#d4e2f7'; mCtx.lineWidth = 7; mCtx.stroke();
+      mCtx.strokeStyle = '#752447'; mCtx.lineWidth = 2.5; mCtx.stroke();
+    });
+
+    // Active starlight pulses
+    for (let i = miniPulses.length - 1; i >= 0; i--) {
+      const p = miniPulses[i];
+      p.t += 0.028;
+      const n = miniNodes.find(x => x.id === p.slotId) || miniNodes[0];
+      for (let k = 0; k < 8; k++) {
+        const u = Math.max(0, Math.min(1, p.t - k * 0.035));
+        if (u <= 0) continue;
+        const [px, py] = lerpPts(n.branch, u);
+        const sz = k < 2 ? 11 : Math.max(4, 9 - k);
+        mCtx.fillStyle = p.mode === 'upload' ? (k < 2 ? '#e6fffd' : '#18d4de') : (k < 2 ? '#fff0f5' : '#f5286b');
+        mCtx.fillRect(Math.round(px - sz / 2), Math.round(py - sz / 2), sz, sz);
+      }
+      if (p.t >= 1.02) {
+        miniBursts.push({ x: n.x + n.w * 0.5, y: n.y + n.h * 0.45, age: 0 });
+        miniPulses.splice(i, 1);
+      }
+    }
+
+    // Draw leaf screens + L-corner side wings!
+    miniNodes.forEach(n => {
+      const isFocus = n.id === focusedId;
+      mCtx.fillStyle = '#141e47'; mCtx.fillRect(n.x - 3, n.y - 3, n.w + 6, n.h + 6);
+      const vid = miniVids[n.id];
+      const postObj = posts.find(x => x.slotId === n.id);
+      const im = miniImgs[n.id];
+      if (vid && postObj && !postObj.isCustom && vid.readyState >= 2) {
+        mCtx.drawImage(vid, n.x, n.y, n.w, n.h);
+      } else if (im && im.complete && im.naturalWidth > 0) {
+        mCtx.drawImage(im, n.x, n.y, n.w, n.h);
+      } else {
+        mCtx.fillStyle = '#ffffff'; mCtx.fillRect(n.x, n.y, n.w, n.h);
+      }
+      mCtx.strokeStyle = isFocus ? '#f5286b' : '#141e47';
+      mCtx.lineWidth = isFocus ? 4 : 2;
+      mCtx.strokeRect(n.x, n.y, n.w, n.h);
+
+      if (n.sideW > 0) {
+        const sx = n.x + n.w, sy = n.y, skew = -12;
+        mCtx.save();
+        mCtx.beginPath();
+        mCtx.moveTo(sx, sy); mCtx.lineTo(sx + n.sideW, sy + skew);
+        mCtx.lineTo(sx + n.sideW, sy + n.h + skew); mCtx.lineTo(sx, sy + n.h);
+        mCtx.closePath();
+        mCtx.fillStyle = '#ffd9eb'; mCtx.fill(); mCtx.clip();
+        const sim = miniSideImgs[n.id];
+        if (sim && sim.complete && sim.naturalWidth > 0) {
+          mCtx.setTransform(1, skew / n.sideW, 0, 1, sx, sy);
+          mCtx.drawImage(sim, 0, 0, n.sideW, n.h);
+          mCtx.setTransform(1, 0, 0, 1, 0, 0);
+        }
+        mCtx.restore();
+        mCtx.strokeStyle = '#141e47'; mCtx.lineWidth = 2.5;
+        mCtx.beginPath();
+        mCtx.moveTo(sx, sy); mCtx.lineTo(sx + n.sideW, sy + skew);
+        mCtx.lineTo(sx + n.sideW, sy + n.h + skew); mCtx.lineTo(sx, sy + n.h);
+        mCtx.closePath(); mCtx.stroke();
+      }
+    });
+
+    // Blooming mini pixel hearts
+    for (let i = miniBursts.length - 1; i >= 0; i--) {
+      const b = miniBursts[i];
+      b.age += 0.03;
+      if (b.age > 1.0) { miniBursts.splice(i, 1); continue; }
+      const sp = b.age * 36;
+      drawMiniHeart(b.x - sp * 0.7, b.y - sp * 0.65, 3, '#f5286b');
+      drawMiniHeart(b.x + sp * 0.7, b.y - sp * 0.55, 3, '#ff80b5');
+      drawMiniHeart(b.x, b.y - sp * 0.85, 2, '#ffd047');
+    }
+
+    // Mini corner clock
+    const now = new Date();
+    const tStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    mCtx.fillStyle = '#141e47'; mCtx.fillRect(200, 224, 110, 32);
+    mCtx.fillStyle = '#1b2b66'; mCtx.fillRect(203, 227, 104, 26);
+    mCtx.strokeStyle = '#18d4de'; mCtx.lineWidth = 2; mCtx.strokeRect(203, 227, 104, 26);
+    mCtx.fillStyle = '#b8fff9'; mCtx.font = 'bold 17px monospace'; mCtx.textAlign = 'center';
+    mCtx.fillText(tStr, 255, 246);
+
+    requestAnimationFrame(drawMiniTree);
+  }
+  requestAnimationFrame(drawMiniTree);
+
+  miniCanvas.addEventListener('click', (e) => {
+    const r = miniCanvas.getBoundingClientRect();
+    const cx = ((e.clientX - r.left) / r.width) * 680;
+    const cy = ((e.clientY - r.top) / r.height) * 286;
+    for (const n of miniNodes) {
+      if (cx >= n.x - 6 && cx <= n.x + n.w + n.sideW + 6 && cy >= n.y - 6 && cy <= n.y + n.h + 6) {
+        selectSlot(n.id, true);
+        return;
+      }
+    }
+  });
+
+  function selectSlot(slotId, notifyDesktop) {
+    focusedId = slotId;
+    const p = posts.find(x => x.slotId === slotId) || posts[0];
+    if (p) document.getElementById('focus-label').textContent = '★ ' + p.title;
+    document.getElementById('in-slot').value = slotId;
+    renderFeed();
+    if (notifyDesktop && sync) sync.send({ type: 'focus', slotId });
+  }
+
+  // ---- 4. Feed Render (Bright Cream-White RPG Cards) ----
+  const feedEl = document.getElementById('feed');
+  function renderFeed() {
+    const visible = filter === 'all' ? posts : posts.filter(p => p.cat === filter);
+    feedEl.innerHTML = visible.map(p => `
+      <div class="card ${p.slotId === focusedId ? 'focused' : ''}" data-slot="${p.slotId}">
+        <div class="thumb">
+          ${p.video && !p.isCustom
+            ? `<video src="${p.video}" poster="${p.img}" autoplay loop muted playsinline webkit-playsinline></video><span class="gif-chip">LIVE</span>`
+            : `<img src="${p.img}" alt="${p.title}">${p.isGif ? '<span class="gif-chip">GIF</span>' : ''}`}
+        </div>
+        <div class="card-body">
+          <div class="card-title-row">
+            <span class="card-title">${p.title}</span>
+            <span class="cat-tag ${p.cat}">${p.catLabel}</span>
+          </div>
+          <p class="card-msg">${p.msg}</p>
+          <div class="card-meta">${p.author} · ${p.time} · ${p.loc}</div>
+        </div>
+        <button class="px-btn px-rose heart-btn" data-like="${p.slotId}" title="向电脑大屏送出玫瑰红星光">${SVG_HEART}</button>
+      </div>
+    `).join('');
+
+    feedEl.querySelectorAll('.card').forEach(el => {
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('.heart-btn')) return;
+        selectSlot(el.dataset.slot, true);
+      });
+    });
+    feedEl.querySelectorAll('.heart-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sendLikeToDesktop(btn.dataset.like);
+      });
+    });
+  }
+  renderFeed();
+
+  document.querySelectorAll('.chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => {
+        c.classList.remove('active', 'px-cyan'); c.classList.add('px-sky');
+      });
+      ch.classList.add('active', 'px-cyan'); ch.classList.remove('px-sky');
+      filter = ch.dataset.cat;
+      renderFeed();
+    });
+  });
+
+  // ---- 5. Real-Time Public Sync Channel ----
+  const syncPill = document.getElementById('sync-pill');
+  const syncLabel = document.getElementById('sync-label');
+  const sync = new PixelSyncChannel({
+    room,
+    role: 'mobile',
+    customWs,
+    onStatus: (st) => {
+      if (st.state === 'online') {
+        syncPill.classList.add('online');
+        syncLabel.textContent = '已连大屏';
+      } else {
+        syncPill.classList.remove('online');
+        syncLabel.textContent = st.state === 'reconnecting' ? '重连中' : '连接中';
+      }
+    },
+    onMessage: (msg) => {
+      if (msg.type === 'state_sync' && msg.slots) {
+        remoteDayMode = Boolean(msg.dayMode);
+        for (const [sid, info] of Object.entries(msg.slots)) {
+          const p = posts.find(x => x.slotId === sid);
+          if (p && info) {
+            p.title = info.title || p.title;
+            p.msg = info.msg || p.msg;
+            p.author = info.author || p.author;
+            p.isGif = Boolean(info.isGif);
+            p.isCustom = Boolean(info.isCustom);
+            if (info.img) { p.img = info.img; setMiniImg(sid, info.img); }
+          }
+        }
+        renderFeed();
+      } else if (msg.type === 'upload') {
+        const p = posts.find(x => x.slotId === msg.slotId);
+        if (p) {
+          p.title = msg.title || p.title;
+          p.msg = msg.msg || p.msg;
+          p.author = msg.author || p.author;
+          p.img = msg.img || p.img;
+          p.isGif = Boolean(msg.isGif);
+          p.isCustom = true;
+          p.time = '刚刚';
+          setMiniImg(p.slotId, p.img);
+          renderFeed();
+        }
+      } else if (msg.type === 'like') {
+        miniPulses.push({ slotId: msg.slotId || 'afu', t: 0, mode: 'like' });
+      }
+    },
+  });
+
+  syncPill.addEventListener('click', () => {
+    showToast('当前房间号：' + room.toUpperCase() + (sync.connected ? '（公网通道已连通）' : '（正在重连…）'));
+    if (!sync.connected) sync._connect();
+  });
+
+  function sendLikeToDesktop(slotId) {
+    const sid = slotId || focusedId || 'afu';
+    selectSlot(sid, false);
+    miniPulses.push({ slotId: sid, t: 0, mode: 'like' });
+    sync.send({ type: 'like', slotId: sid });
+    const p = posts.find(x => x.slotId === sid);
+    showToast('♥ 红星光已送往大屏「' + (p ? p.title : '树叶屏') + '」');
+  }
+
+  document.getElementById('big-like').addEventListener('click', () => sendLikeToDesktop(focusedId));
+  document.getElementById('btn-remote-lucky').addEventListener('click', () => {
+    const idx = Math.floor(Math.random() * DATA.fortunes.length);
+    sync.send({ type: 'fortune', fortuneIdx: idx, author: document.getElementById('in-author').value.trim() || '手机端' });
+    showToast('🎁 已在大屏抽出：「' + DATA.fortunes[idx].text + '」');
+  });
+  document.getElementById('btn-remote-theme').addEventListener('click', () => {
+    remoteDayMode = !remoteDayMode;
+    sync.send({ type: 'theme', dayMode: remoteDayMode });
+    showToast(remoteDayMode ? '☀️ 已切换大屏为日景格栅光影' : '🌙 已切换大屏为夜景赛博霓虹');
+  });
+
+  // ---- 6. Upload Sheet (Static Photo + Animated GIF!) ----
+  const sheet = document.getElementById('sheet');
+  const backdrop = document.getElementById('backdrop');
+  const pCanvas = document.getElementById('pixel-preview');
+  const pCtx = pCanvas.getContext('2d');
+  const gifPreview = document.getElementById('gif-preview');
+  const previewFrame = document.getElementById('preview-frame');
+  const previewBadge = document.getElementById('preview-badge');
+
+  const slotSelect = document.getElementById('in-slot');
+  DATA.slots.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = s.label + '（当前：' + s.defaultTitle + '）';
+    slotSelect.appendChild(opt);
+  });
+
+  const swWrap = document.getElementById('swatches');
+  DATA.pastels.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'swatch' + (i === 0 ? ' active' : '');
+    b.style.background = s.hex;
+    b.title = s.name;
+    b.addEventListener('click', () => {
+      swWrap.querySelectorAll('.swatch').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      selectedPastel = s.hex;
+      previewFrame.style.boxShadow = '0 0 0 3px ' + s.hex;
+      previewFrame.style.background = s.hex;
+      if (!pendingUpload.isGif && pendingUpload.srcUrl) {
+        renderStaticPixelPreview(pendingUpload.srcUrl);
+      }
+    });
+    swWrap.appendChild(b);
+  });
+
+  function renderStaticPixelPreview(srcUrl) {
+    pendingUpload.isGif = false;
+    pendingUpload.srcUrl = srcUrl;
+    gifPreview.style.display = 'none';
+    pCanvas.style.display = 'block';
+    const im = new Image();
+    im.onload = () => {
+      pCtx.fillStyle = selectedPastel; pCtx.fillRect(0, 0, 48, 48);
+      pCtx.imageSmoothingEnabled = false;
+      const side = Math.min(im.naturalWidth || 48, im.naturalHeight || 48);
+      const sx = ((im.naturalWidth || 48) - side) / 2;
+      const sy = ((im.naturalHeight || 48) - side) / 2;
+      pCtx.drawImage(im, sx, sy, side, side, 3, 3, 42, 42);
+      pCtx.strokeStyle = '#141e47'; pCtx.lineWidth = 2; pCtx.strokeRect(0, 0, 48, 48);
+      pCtx.strokeStyle = '#ffffff'; pCtx.lineWidth = 2; pCtx.strokeRect(2, 2, 44, 44);
+      pendingUpload.dataUrl = pCanvas.toDataURL('image/png');
+      const kb = Math.max(1, Math.round((pendingUpload.dataUrl.length * 0.75) / 1024));
+      previewBadge.textContent = '48×48 · ' + kb + 'KB';
+    };
+    im.src = srcUrl;
+  }
+
+  function showGifPreviewUrl(url, sizeKb) {
+    pendingUpload.isGif = true;
+    pendingUpload.dataUrl = url;
+    pCanvas.style.display = 'none';
+    gifPreview.style.display = 'block';
+    gifPreview.src = url;
+    previewBadge.textContent = '🎬 GIF' + (sizeKb ? ' · ' + sizeKb + 'KB' : ' 动图');
+  }
+
+  const demoRow = document.getElementById('demo-row');
+  DATA.demos.forEach((d) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'px-btn px-sky demo-btn';
+    btn.textContent = d.label;
+    btn.addEventListener('click', () => {
+      document.getElementById('in-title').value = d.title;
+      document.getElementById('in-msg').value = d.msg;
+      document.getElementById('in-cat').value = d.cat;
+      selectedPastel = d.bg;
+      previewFrame.style.boxShadow = '0 0 0 3px ' + d.bg;
+      if (d.isGif) {
+        showGifPreviewUrl(d.src, null);
+        pendingUpload.srcUrl = d.src;
+      } else {
+        renderStaticPixelPreview(d.src);
+      }
+    });
+    demoRow.appendChild(btn);
+  });
+  showGifPreviewUrl(DATA.demos[0].src, null);
+
+  document.getElementById('file-input').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const isGifFile = file.type === 'image/gif' || /\.gif$/i.test(file.name);
+
+    if (isGifFile) {
+      if (file.size <= 175 * 1024) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          showGifPreviewUrl(reader.result, Math.round(file.size / 1024));
+          showToast('🎬 已载入原版 GIF 动图（' + Math.round(file.size / 1024) + 'KB）');
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+      previewBadge.textContent = '转换 GIF 中...';
+      try {
+        const res = await PixelGif.pixelateGifFile(file, selectedPastel, 48, 16);
+        if (res && res.bytes <= 190 * 1024) {
+          showGifPreviewUrl(res.dataUrl, Math.round(res.bytes / 1024));
+          showToast('🎬 大 GIF 已自动转 48px 像素动图（' + Math.round(res.bytes / 1024) + 'KB）');
+          return;
+        }
+      } catch (err) {
+        console.warn('GIF pixelate fallback:', err);
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        renderStaticPixelPreview(reader.result);
+        showToast('提示：原 GIF 偏大，已转为 48px 亮色像素画');
+      };
+      reader.readAsDataURL(file);
+    } else {
+      const reader = new FileReader();
+      reader.onload = () => renderStaticPixelPreview(reader.result);
+      reader.readAsDataURL(file);
+    }
+  });
+
+  const openSheet = () => {
+    slotSelect.value = focusedId;
+    sheet.classList.add('open');
+    backdrop.classList.add('open');
+  };
+  const closeSheet = () => {
+    sheet.classList.remove('open');
+    backdrop.classList.remove('open');
+  };
+  document.getElementById('big-upload').addEventListener('click', openSheet);
+  document.getElementById('close-sheet').addEventListener('click', closeSheet);
+  backdrop.addEventListener('click', closeSheet);
+
+  document.getElementById('submit-upload').addEventListener('click', () => {
+    const slotId = slotSelect.value || 'afu';
+    const title = document.getElementById('in-title').value.trim() || '课间新碎片';
+    const msg = document.getElementById('in-msg').value.trim() || '刚上传到像素树的校园瞬间～';
+    const cat = document.getElementById('in-cat').value;
+    const author = document.getElementById('in-author').value.trim() || '匿名同学';
+    const catMap = { pet: '宠物', daily: '日常', campus: '校园活动', xmas: '圣诞限定' };
+    const imgPayload = pendingUpload.dataUrl || pCanvas.toDataURL('image/png');
+
+    const existing = posts.find(x => x.slotId === slotId);
+    if (existing) {
+      existing.title = title;
+      existing.msg = msg;
+      existing.cat = cat;
+      existing.catLabel = catMap[cat] || '日常';
+      existing.author = author;
+      existing.time = '刚刚';
+      existing.img = imgPayload;
+      existing.isGif = Boolean(pendingUpload.isGif);
+      existing.isCustom = true;
+      existing.bg = selectedPastel;
+    }
+    setMiniImg(slotId, imgPayload);
+    focusedId = slotId;
+    document.getElementById('focus-label').textContent = '★ ' + title;
+
+    sync.send({
+      type: 'upload',
+      slotId,
+      title,
+      msg,
+      cat,
+      catLabel: catMap[cat] || '日常',
+      author,
+      bg: selectedPastel,
+      isGif: Boolean(pendingUpload.isGif),
+      img: imgPayload,
+    });
+    miniPulses.push({ slotId, t: 0, mode: 'upload' });
+    closeSheet();
+    filter = 'all';
+    renderFeed();
+    showToast((pendingUpload.isGif ? '🎬 GIF 动图「' : '✦「') + title + '」已实时送上大屏！');
+  });
+})();
+</script>
+</body>
+</html>
